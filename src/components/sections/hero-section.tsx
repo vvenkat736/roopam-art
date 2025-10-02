@@ -21,7 +21,7 @@ type EditableField = 'name' | 'title' | 'bio';
 
 const HeroSection = () => {
   const { isAdmin, loading: adminLoading } = useAdmin();
-  const { data: liveProfile, loading: profileLoading } = useDoc<any>('site/profile');
+  const { data: liveProfile, loading: profileLoading } = useDoc<any>('/site/profile');
   const db = useFirestore();
   const { toast } = useToast();
 
@@ -53,9 +53,7 @@ const HeroSection = () => {
     const docRef = doc(db, "site", "profile");
     const dataToSave = { [editing]: pending[editing] };
 
-    try {
-        await setDoc(docRef, dataToSave, { merge: true });
-        
+    setDoc(docRef, dataToSave, { merge: true }).then(() => {
         // Optimistically update local state
         setProfile(prev => ({...prev, ...dataToSave}));
 
@@ -66,7 +64,7 @@ const HeroSection = () => {
 
         setEditing(null);
         setPending({});
-    } catch (error) {
+    }).catch((error) => {
         console.error("Failed to save profile:", error);
         
         const permissionError = new FirestorePermissionError({
@@ -76,14 +74,9 @@ const HeroSection = () => {
         });
         errorEmitter.emit('permission-error', permissionError);
         
-        toast({
-            variant: "destructive",
-            title: "Save Failed",
-            description: "Could not update the profile. Check permissions.",
-        });
-    } finally {
+    }).finally(() => {
         setIsSaving(false);
-    }
+    });
   };
 
   const renderEditable = (field: EditableField, as: 'h1' | 'h2' | 'p') => {
