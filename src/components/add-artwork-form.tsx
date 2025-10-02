@@ -25,9 +25,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Upload } from "lucide-react";
-import { useFirestore } from "@/firebase";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { Loader2 } from "lucide-react";
+import { serverTimestamp } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import {
   Select,
@@ -37,8 +36,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { type ArtworkStatus, type ArtworkCategory } from "@/lib/types";
-import { errorEmitter } from "@/firebase/error-emitter";
-import { FirestorePermissionError } from "@/firebase/errors";
+import { addArtwork } from "@/app/actions";
 
 const formSchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters."),
@@ -58,7 +56,6 @@ type AddArtworkFormProps = {
 export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const db = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -72,7 +69,6 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!db) return;
     setIsSubmitting(true);
     try {
       // 1. Upload image to Firebase Storage
@@ -81,7 +77,7 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
       const snapshot = await uploadBytes(imageRef, values.image);
       const imageUrl = await getDownloadURL(snapshot.ref);
 
-      // 2. Add artwork data to Firestore
+      // 2. Prepare artwork data
       const artworkData = {
         title: values.title,
         description: values.description,
@@ -93,31 +89,22 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
         createdAt: serverTimestamp(),
       };
       
-      const artworksCollection = collection(db, "artworks");
-      addDoc(artworksCollection, artworkData)
-        .then(() => {
-            toast({
-              title: "Artwork Added",
-              description: `"${values.title}" has been added to your gallery.`,
-            });
-            form.reset();
-            onOpenChange(false);
-        })
-        .catch(async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-                path: artworksCollection.path,
-                operation: 'create',
-                requestResourceData: artworkData,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        });
+      // 3. Call server action to add artwork data to Firestore
+      await addArtwork(artworkData);
+      
+      toast({
+        title: "Artwork Added",
+        description: `"${values.title}" has been added to your gallery.`,
+      });
+      form.reset();
+      onOpenChange(false);
       
     } catch (error) {
       console.error("Error adding new artwork:", error);
       toast({
         variant: "destructive",
         title: "Submission Failed",
-        description: "There was a problem adding the artwork. Please try again.",
+        description: error instanceof Error ? error.message : "There was a problem adding the artwork. Please try again.",
       });
     } finally {
       setIsSubmitting(false);

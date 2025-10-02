@@ -11,18 +11,14 @@ import { profile as initialProfile } from '@/lib/data';
 import { useDoc } from '@/firebase';
 import type { ProfileData } from '@/lib/types';
 import { EditableField } from './editable-field';
-import { doc, setDoc } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
 import { getStorage, ref, getDownloadURL, uploadBytes } from 'firebase/storage';
 import { useEditMode } from '../edit-mode-provider';
 import { useToast } from '@/hooks/use-toast';
 import { EditableLink } from './editable-link';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
+import { updateProfile } from '@/app/actions';
 
 const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
   const { data: profile, loading } = useDoc<ProfileData>('site/profile');
-  const db = useFirestore();
   const editModeContext = useEditMode();
   const isEditing = isAdmin && editModeContext?.isEditing;
   const { toast } = useToast();
@@ -43,35 +39,16 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
   }, []);
 
   const handleSave = (field: keyof ProfileData, value: any) => {
-    if (!db || !profile) return;
-    const profileRef = doc(db, 'site/profile');
-    const data = { [field]: value };
-    setDoc(profileRef, data, { merge: true }).catch(async (serverError) => {
-      const permissionError = new FirestorePermissionError({
-        path: profileRef.path,
-        operation: 'update',
-        requestResourceData: data,
-      });
-      errorEmitter.emit('permission-error', permissionError);
-    });
+    updateProfile({ [field]: value });
   };
   
   const handleSaveContact = (field: string, value: string) => {
-    if (!db || !profile) return;
-    const profileRef = doc(db, 'site/profile');
-    
-    const updateData = field.split('.').reduceRight((obj, key, index, arr) => {
-        return { [key]: index === arr.length - 1 ? value : obj };
-    }, {} as any);
-
-    setDoc(profileRef, updateData, { merge: true }).catch(async (serverError) => {
-        const permissionError = new FirestorePermissionError({
-            path: profileRef.path,
-            operation: 'update',
-            requestResourceData: updateData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-    });
+    const keys = field.split('.');
+    let updateData: any = { [keys.pop()!]: value };
+    for (let i = keys.length - 1; i >= 0; i--) {
+        updateData = { [keys[i]]: updateData };
+    }
+    updateProfile(updateData);
   };
 
 

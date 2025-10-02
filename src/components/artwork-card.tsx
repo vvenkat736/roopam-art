@@ -25,12 +25,11 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { useFirestore } from '@/firebase';
-import { doc, deleteDoc } from 'firebase/firestore';
-import { getStorage, ref, deleteObject } from "firebase/storage";
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
-
+import { deleteArtwork } from '@/app/actions';
+import { getStorage, ref, deleteObject } from 'firebase/storage';
+import { buttonVariants } from './ui/button';
 
 interface ArtworkCardProps {
   artwork: Artwork;
@@ -38,7 +37,6 @@ interface ArtworkCardProps {
 }
 
 const ArtworkCard = ({ artwork, isEditing }: ArtworkCardProps) => {
-  const db = useFirestore();
   const { toast } = useToast();
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -62,18 +60,25 @@ const ArtworkCard = ({ artwork, isEditing }: ArtworkCardProps) => {
   };
 
   const handleDelete = async () => {
-    if (!db || !artwork.id) return;
+    if (!artwork.id) return;
     setIsDeleting(true);
     try {
-      // Delete from Firestore
-      await deleteDoc(doc(db, 'artworks', artwork.id));
-
-      // Delete from Storage
+      // Delete from Storage first
       if (artwork.imageUrl) {
-        const storage = getStorage();
-        const imageRef = ref(storage, artwork.imageUrl);
-        await deleteObject(imageRef);
+        try {
+            const storage = getStorage();
+            // Create a reference from the full URL
+            const imageRef = ref(storage, artwork.imageUrl);
+            await deleteObject(imageRef);
+        } catch (storageError: any) {
+            // Log storage error but don't block firestore deletion
+            // It's possible the image was already deleted or the URL is wrong
+            console.warn("Could not delete image from storage:", storageError.message);
+        }
       }
+      
+      // Delete from Firestore via server action
+      await deleteArtwork(artwork.id);
 
       toast({
         title: "Artwork Deleted",
@@ -84,7 +89,7 @@ const ArtworkCard = ({ artwork, isEditing }: ArtworkCardProps) => {
       toast({
         variant: "destructive",
         title: "Deletion Failed",
-        description: "There was a problem deleting the artwork. Please try again.",
+        description: error instanceof Error ? error.message : "There was a problem deleting the artwork. Please try again.",
       });
     } finally {
       setIsDeleting(false);

@@ -25,19 +25,10 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Trash2 } from 'lucide-react';
-import { useFirestore } from '@/firebase';
-import {
-  collection,
-  addDoc,
-  updateDoc,
-  doc,
-  deleteDoc,
-} from 'firebase/firestore';
 import type { Education } from '@/lib/types';
 import { Textarea } from './ui/textarea';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './ui/alert-dialog';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
+import { addEducation, updateEducation, deleteEducation } from '@/app/actions';
 
 
 const formSchema = z.object({
@@ -63,7 +54,6 @@ export function EditEducationForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const { toast } = useToast();
-  const db = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -90,69 +80,50 @@ export function EditEducationForm({
   }, [open, education, existingCount, form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!db) return;
     setIsSubmitting(true);
-    
-    const onSaveSuccess = () => {
+    try {
+      if (education) {
+        await updateEducation(education.id, values);
+      } else {
+        await addEducation(values);
+      }
       toast({
         title: education ? 'Education Entry Updated' : 'Education Entry Added',
         description: `"${values.institution}" has been saved.`,
       });
       onOpenChange(false);
+    } catch (error) {
+      console.error("Error saving education:", error);
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: error instanceof Error ? error.message : "Could not save education entry.",
+      });
+    } finally {
       setIsSubmitting(false);
-    };
-
-    if (education) {
-      const eduRef = doc(db, 'education', education.id);
-      updateDoc(eduRef, values)
-        .then(onSaveSuccess)
-        .catch(async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-                path: eduRef.path,
-                operation: 'update',
-                requestResourceData: values,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-            setIsSubmitting(false);
-        });
-    } else {
-      const eduCollection = collection(db, 'education');
-      addDoc(eduCollection, values)
-       .then(onSaveSuccess)
-       .catch(async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-                path: eduCollection.path,
-                operation: 'create',
-                requestResourceData: values,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-            setIsSubmitting(false);
-       });
     }
   }
 
   async function handleDelete() {
-    if (!db || !education) return;
+    if (!education) return;
     setIsDeleting(true);
-
-    const eduRef = doc(db, 'education', education.id);
-    deleteDoc(eduRef)
-        .then(() => {
-            toast({
-                title: 'Education Entry Deleted',
-                description: `"${education.institution}" has been removed.`,
-            });
-            onOpenChange(false);
-            setIsDeleting(false);
-        })
-        .catch(async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-                path: eduRef.path,
-                operation: 'delete',
-            });
-            errorEmitter.emit('permission-error', permissionError);
-            setIsDeleting(false);
+    try {
+        await deleteEducation(education.id);
+        toast({
+            title: 'Education Entry Deleted',
+            description: `"${education.institution}" has been removed.`,
         });
+        onOpenChange(false);
+    } catch (error) {
+        console.error("Error deleting education:", error);
+        toast({
+          variant: "destructive",
+          title: "Deletion Failed",
+          description: error instanceof Error ? error.message : "Could not delete education entry.",
+        });
+    } finally {
+        setIsDeleting(false);
+    }
   }
 
   return (

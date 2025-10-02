@@ -25,19 +25,10 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Trash2 } from 'lucide-react';
-import { useFirestore } from '@/firebase';
-import {
-  collection,
-  addDoc,
-  updateDoc,
-  doc,
-  deleteDoc,
-} from 'firebase/firestore';
 import type { Skill } from '@/lib/types';
 import { Slider } from './ui/slider';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './ui/alert-dialog';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
+import { addSkill, updateSkill, deleteSkill } from '@/app/actions';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -66,7 +57,6 @@ export function EditSkillForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const { toast } = useToast();
-  const db = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -96,69 +86,51 @@ export function EditSkillForm({
 
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!db) return;
     setIsSubmitting(true);
-    
-    const onSaveSuccess = () => {
-      toast({
-        title: skill ? 'Skill Updated' : 'Skill Added',
-        description: `"${values.name}" has been saved.`,
-      });
-      onOpenChange(false);
-      setIsSubmitting(false);
-    };
-
-    if (skill) {
-      const skillRef = doc(db, 'skills', skill.id);
-      updateDoc(skillRef, values)
-        .then(onSaveSuccess)
-        .catch(async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-                path: skillRef.path,
-                operation: 'update',
-                requestResourceData: values,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-            setIsSubmitting(false);
+    try {
+        if (skill) {
+            await updateSkill(skill.id, values);
+        } else {
+            await addSkill(values);
+        }
+        toast({
+            title: skill ? 'Skill Updated' : 'Skill Added',
+            description: `"${values.name}" has been saved.`,
         });
-    } else {
-      const skillsCollection = collection(db, 'skills');
-      addDoc(skillsCollection, values)
-        .then(onSaveSuccess)
-        .catch(async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-                path: skillsCollection.path,
-                operation: 'create',
-                requestResourceData: values,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-            setIsSubmitting(false);
+        onOpenChange(false);
+    } catch (error) {
+        console.error("Error saving skill:", error);
+        toast({
+            variant: "destructive",
+            title: "Save Failed",
+            description: error instanceof Error ? error.message : "Could not save skill.",
         });
+    } finally {
+        setIsSubmitting(false);
     }
   }
 
   async function handleDelete() {
-    if (!db || !skill) return;
+    if (!skill) return;
     setIsDeleting(true);
 
-    const skillRef = doc(db, 'skills', skill.id);
-    deleteDoc(skillRef)
-      .then(() => {
-          toast({
-              title: 'Skill Deleted',
-              description: `"${skill.name}" has been removed.`,
-          });
-          onOpenChange(false);
-          setIsDeleting(false);
-      })
-      .catch(async (serverError) => {
-          const permissionError = new FirestorePermissionError({
-              path: skillRef.path,
-              operation: 'delete',
-          });
-          errorEmitter.emit('permission-error', permissionError);
-          setIsDeleting(false);
-      });
+    try {
+        await deleteSkill(skill.id);
+        toast({
+            title: 'Skill Deleted',
+            description: `"${skill.name}" has been removed.`,
+        });
+        onOpenChange(false);
+    } catch (error) {
+        console.error("Error deleting skill:", error);
+        toast({
+            variant: "destructive",
+            title: "Deletion Failed",
+            description: error instanceof Error ? error.message : "Could not delete skill.",
+        });
+    } finally {
+        setIsDeleting(false);
+    }
   }
 
   return (
