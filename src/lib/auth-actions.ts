@@ -6,7 +6,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
 } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 import { z } from "zod";
 
 const AuthSchema = z.object({
@@ -16,38 +16,19 @@ const AuthSchema = z.object({
 
 type AuthInput = z.infer<typeof AuthSchema>;
 
-// This is the designated admin email address.
-const ADMIN_EMAIL = "rangapriya@gambroosden.com";
-
 export async function signup(credentials: AuthInput) {
   const { email, password } = AuthSchema.parse(credentials);
 
   try {
-    // 1. Create the user in Firebase Authentication
     const userCredential = await createUserWithEmailAndPassword(
       auth,
       email,
       password
     );
     const user = userCredential.user;
-
-    // 2. Create the user document in Firestore
-    // This happens immediately after user creation.
-    const userDocRef = doc(db, "users", user.uid);
-    const isAdmin = user.email === ADMIN_EMAIL;
-    const userData = {
-        uid: user.uid,
-        email: user.email,
-        displayName: user.email,
-        photoURL: "",
-        isAdmin: isAdmin,
-    };
     
-    // We are not on the client, so we can't use our error emitter here.
-    // We just let the error propagate.
-    await setDoc(userDocRef, userData);
-
-    return { uid: user.uid, email: user.email, isAdmin: isAdmin };
+    // We only handle auth here. Document creation is now handled on the client.
+    return { uid: user.uid, email: user.email };
 
   } catch (error: any) {
     if (error.code === 'auth/email-already-in-use') {
@@ -63,7 +44,6 @@ export async function login(credentials: AuthInput) {
 
   try {
     // The login function's only responsibility is to sign the user in.
-    // Document creation is handled by the signup function.
     const userCredential = await signInWithEmailAndPassword(
       auth,
       email,

@@ -26,6 +26,10 @@ import {
   CardHeader,
   CardTitle,
 } from "./ui/card";
+import { useFirestore } from "@/firebase/provider";
+import { doc, setDoc } from "firebase/firestore";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 const formSchema = z.object({
   email: z.string().email({
@@ -38,12 +42,14 @@ const formSchema = z.object({
 
 // To create the admin user one time, change this to true
 const allowSignup = true;
+const ADMIN_EMAIL = "rangapriya@gambroosden.com";
 
 export function AuthForm() {
   const [isLogin, setIsLogin] = useState(true);
   const [isPending, setIsPending] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const db = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -53,46 +59,84 @@ export function AuthForm() {
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function handleSignup(values: z.infer<typeof formSchema>) {
     setIsPending(true);
-    
+    try {
+      if (!db) {
+        throw new Error("Firestore is not initialized.");
+      }
+
+      // 1. Create the user in Firebase Auth via Server Action
+      const authResult = await signup(values);
+
+      // 2. Create the user document in Firestore from the client
+      const userDocRef = doc(db, "users", authResult.uid);
+      const isAdmin = authResult.email === ADMIN_EMAIL;
+      const userData = {
+        uid: authResult.uid,
+        email: authResult.email,
+        displayName: authResult.email,
+        photoURL: "",
+        isAdmin: isAdmin,
+      };
+
+      await setDoc(userDocRef, userData).catch((serverError) => {
+         const permissionError = new FirestorePermissionError({
+            path: userDocRef.path,
+            operation: 'create',
+            requestResourceData: userData,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+          // Re-throw to be caught by the outer catch block
+          throw permissionError;
+      });
+      
+      toast({
+        title: "Account Created",
+        description: "Your admin account has been created. Please log in to continue.",
+      });
+
+      // After signup, switch to login view and clear form
+      setIsLogin(true);
+      form.reset();
+
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Sign Up Failed",
+        description: error.message || "An unexpected error occurred.",
+      });
+    } finally {
+      setIsPending(false);
+    }
+  }
+
+  async function handleLogin(values: z.infer<typeof formSchema>) {
+    setIsPending(true);
+    try {
+      await login(values);
+      toast({
+        title: "Success",
+        description: "Welcome back, Admin!",
+      });
+      router.push("/");
+      router.refresh();
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Authentication Failed",
+        description: error.message || "An unexpected error occurred.",
+      });
+    } finally {
+      setIsPending(false);
+    }
+  }
+
+  function onSubmit(values: z.infer<typeof formSchema>) {
     if (isLogin) {
-        try {
-            await login(values);
-            toast({
-              title: "Success",
-              description: "Welcome back, Admin!",
-            });
-            router.push("/");
-            router.refresh();
-        } catch (error: any) {
-            toast({
-                variant: "destructive",
-                title: "Authentication Failed",
-                description: error.message || "An unexpected error occurred.",
-            });
-        } finally {
-            setIsPending(false);
-        }
+      handleLogin(values);
     } else {
-        try {
-            await signup(values);
-            toast({
-              title: "Account Created",
-              description: "Your admin account has been created. Please log in to continue.",
-            });
-            // After signup, switch to login view and clear form
-            setIsLogin(true);
-            form.reset();
-        } catch (error: any) {
-             toast({
-                variant: "destructive",
-                title: "Sign Up Failed",
-                description: error.message || "An unexpected error occurred.",
-            });
-        } finally {
-            setIsPending(false);
-        }
+      handleSignup(values);
     }
   }
 
