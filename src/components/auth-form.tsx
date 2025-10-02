@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -54,32 +55,25 @@ export function AuthForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsPending(true);
+    const action = isLogin ? login : signup;
+    const successMessage = isLogin ? "Welcome back, Admin!" : "Account created. Please log in.";
+
     try {
-      if (isLogin) {
-        await login(values);
+        await action(values);
         toast({
-          title: "Login Successful",
-          description: "Welcome back, Admin!",
+          title: "Success",
+          description: successMessage,
         });
-        router.push("/");
-      } else {
-        if (!allowSignup) {
-            toast({
-                variant: "destructive",
-                title: "Signup Disabled",
-                description: "New user registration is not allowed.",
-            });
-            setIsPending(false);
-            return;
+
+        if (isLogin) {
+            router.push("/");
+            router.refresh(); // Force a refresh to ensure state is updated
+        } else {
+             // After signup, force login view
+            setIsLogin(true);
+            form.reset();
         }
-        await signup(values);
-        toast({
-          title: "Signup Successful",
-          description: "Your account has been created. Please log in.",
-        });
-        // After signup, force login view
-        setIsLogin(true); 
-      }
+
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -146,7 +140,10 @@ export function AuthForm() {
             <Button
                 variant="link"
                 className="p-0"
-                onClick={() => setIsLogin(!isLogin)}
+                onClick={() => {
+                    setIsLogin(!isLogin);
+                    form.reset();
+                }}
             >
                 {isLogin ? "Sign up" : "Log in"}
             </Button>
