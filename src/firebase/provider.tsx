@@ -48,16 +48,12 @@ export function FirebaseProvider({
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setLoading(true);
-      setUser(user);
       if (user) {
-        try {
-            const idTokenResult = await user.getIdTokenResult();
-            setClaims(idTokenResult.claims);
-        } catch (error) {
-            console.error("Error getting user claims:", error);
-            setClaims(null);
-        }
+        const idTokenResult = await user.getIdTokenResult();
+        setUser(user);
+        setClaims(idTokenResult.claims);
       } else {
+        setUser(null);
         setClaims(null);
       }
       setLoading(false);

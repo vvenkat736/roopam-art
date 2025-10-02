@@ -81,6 +81,7 @@ export function AuthForm() {
         isAdmin: isAdmin,
       };
 
+      // Important: await this operation and add error handling
       await setDoc(userDocRef, userData).catch((serverError) => {
          const permissionError = new FirestorePermissionError({
             path: userDocRef.path,
@@ -88,7 +89,7 @@ export function AuthForm() {
             requestResourceData: userData,
           });
           errorEmitter.emit('permission-error', permissionError);
-          // Re-throw to be caught by the outer catch block
+          // Re-throw to be caught by the outer catch block and show a toast
           throw permissionError;
       });
       
