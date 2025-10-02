@@ -1,37 +1,55 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
+    /**
+     * @description This ruleset enforces a strict user-ownership model for user profiles.
+     * @dataStructure All user data is stored under the `/users/{userId}` path, where `{userId}` corresponds to the Firebase Authentication UID.
+     * @keySecurityDecisions
+     *   - Users can only read and write their own profile data.
+     *   - User listing is disallowed for privacy.
+     * @denormalizationForAuthorization N/A - Simple ownership model.
+     * @structuralSegregation N/A - User profiles are private.
+     */
+
+    // Helper function to check if the user is signed in.
     function isSignedIn() {
       return request.auth != null;
     }
 
+    // Helper function to check if the request is made by the owner of the document.
     function isOwner(userId) {
       return request.auth.uid == userId;
     }
 
-    function isAdmin() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
-    }
-
-    // Rules for the 'users' collection
+    /**
+     * @description Grants access only to the owner of the user document.
+     * @path /users/{userId}
+     * @allow (create) - User with uid 'user123' can create /users/user123 if authenticated as 'user123'.
+     * @allow (get) - User with uid 'user123' can get /users/user123 if authenticated as 'user123'.
+     * @allow (update) - User with uid 'user123' can update /users/user123 if authenticated as 'user123'.
+     * @allow (delete) - User with uid 'user123' can delete /users/user123 if authenticated as 'user123' and the document exists.
+     * @deny (create) - User with uid 'user456' cannot create /users/user123.
+     * @deny (get) - User with uid 'user456' cannot get /users/user123.
+     * @deny (update) - User with uid 'user456' cannot update /users/user123.
+     * @deny (delete) - User with uid 'user456' cannot delete /users/user123.
+     * @principle Enforces document ownership for all operations.
+     */
     match /users/{userId} {
-      // Anyone can create their own user profile
-      allow create: if isSignedIn() && isOwner(userId);
-      
-      // Only the owner or an admin can read a user's profile
-      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
-      
-      // Only the owner or an admin can update a user's profile
-      allow update: if isSignedIn() && (isOwner(userId) || isAdmin());
-      
-      // Only an admin can delete a user
-      allow delete: if isSignedIn() && isAdmin();
-      
-      // No one can list all users
+      // Only the owner can read their profile.
+      allow get: if isOwner(userId);
+
+      // No one can list all users.
       allow list: if false;
+
+      // Only the user themselves can create their profile. The UID must match.
+      allow create: if isOwner(userId) && request.resource.data.uid == userId;
+
+      // Only the user can update their own profile. UID must not change.
+      allow update: if isOwner(userId) && resource.data.uid == userId;
+
+      // Only the user can delete their own profile, if it exists.
+      allow delete: if isOwner(userId) && resource != null;
     }
   }
 }

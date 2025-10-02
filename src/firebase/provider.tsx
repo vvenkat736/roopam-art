@@ -10,7 +10,6 @@ import type { FirebaseApp } from 'firebase/app';
 import type { Auth, User } from 'firebase/auth';
 import { onAuthStateChanged } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
-import { doc, onSnapshot } from 'firebase/firestore';
 
 interface FirebaseContextValue {
   app: FirebaseApp | null;
@@ -72,7 +71,7 @@ export function FirebaseProvider({
 
 export function useFirebase() {
   const context = useContext(FirebaseContext);
-  if (context === undefined) {
+if (context === undefined) {
     throw new Error('useFirebase must be used within a FirebaseProvider');
   }
   return context;
@@ -96,38 +95,6 @@ export function useUser() {
 export function useClaims() {
   const context = useFirebase();
   return context.claims;
-}
-
-export function useDoc<T>(path: string) {
-  const db = useFirestore();
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-
-  useEffect(() => {
-    if (!db) return;
-    const docRef = doc(db, path);
-    const unsubscribe = onSnapshot(
-      docRef,
-      (doc) => {
-        setLoading(true);
-        if (doc.exists()) {
-          setData(doc.data() as T);
-        } else {
-          setData(null);
-        }
-        setLoading(false);
-      },
-      (err) => {
-        setError(err);
-        setLoading(false);
-      }
-    );
-
-    return () => unsubscribe();
-  }, [db, path]);
-
-  return { data, loading, error };
 }
 
 export function useMemoFirebase<T>(
