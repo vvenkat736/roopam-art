@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -51,6 +52,7 @@ const Header = () => {
     if (!auth) return;
     await signOut(auth);
     router.push('/');
+    router.refresh();
   };
 
   const AuthButton = () => {
@@ -98,10 +100,6 @@ const Header = () => {
             </Link>
             <div className="flex items-center gap-2">
               <ThemeSwitcher />
-              <Button variant="outline" size="sm">
-                <User className="mr-2 h-4 w-4" />
-                Login
-              </Button>
               <div className="md:hidden">
                  <Button variant="ghost" size="icon">
                   <Menu className="h-6 w-6" />
