@@ -1,6 +1,7 @@
 
 'use client';
 
+import React from 'react';
 import { useRouter } from 'next/navigation';
 import ArtworkGallerySection from '@/components/sections/artwork-gallery-section';
 import ContactSection from '@/components/sections/contact-section';
