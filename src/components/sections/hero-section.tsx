@@ -16,6 +16,7 @@ import { useFirestore } from '@/firebase';
 import { getStorage, ref, getDownloadURL, uploadBytes } from 'firebase/storage';
 import { useEditMode } from '../edit-mode-provider';
 import { useToast } from '@/hooks/use-toast';
+import { EditableLink } from './editable-link';
 
 const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
   const { data: profile, loading } = useDoc<ProfileData>('site/profile');
@@ -39,11 +40,24 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
       });
   }, []);
 
-  const handleSave = async (field: keyof ProfileData, value: string) => {
+  const handleSave = async (field: keyof ProfileData, value: any) => {
     if (!db || !profile) return;
     const profileRef = doc(db, 'site/profile');
     await setDoc(profileRef, { [field]: value }, { merge: true });
   };
+  
+  const handleSaveContact = async (field: string, value: string) => {
+    if (!db || !profile) return;
+    const profileRef = doc(db, 'site/profile');
+    
+    // This allows for nested field updates like 'contact.email' or 'contact.social.twitter'
+    const updateData = field.split('.').reduceRight((obj, key, index, arr) => {
+        return { [key]: index === arr.length - 1 ? value : obj };
+    }, {} as any);
+
+    await setDoc(profileRef, updateData, { merge: true });
+  };
+
 
   const handleUploadClick = () => {
     fileInputRef.current?.click();
@@ -145,44 +159,43 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
                )}
             </div>
              <div className="flex items-center justify-start gap-2 pt-4">
-                 <a
+                  <EditableLink
                     href={currentProfile.contact.social.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    onSave={(value) => handleSaveContact('contact.social.twitter', value)}
+                    isAdmin={isAdmin}
                     aria-label="Twitter"
-                    className="text-muted-foreground hover:text-primary transition-colors"
-                    >
-                    <Button variant="ghost" size="icon"><Twitter className="h-6 w-6" /></Button>
-                </a>
-                <a
+                  >
+                    <Twitter className="h-6 w-6" />
+                  </EditableLink>
+                  <EditableLink
                     href={currentProfile.contact.social.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    onSave={(value) => handleSaveContact('contact.social.instagram', value)}
+                    isAdmin={isAdmin}
                     aria-label="Instagram"
-                    className="text-muted-foreground hover:text-primary transition-colors"
-                    >
-                     <Button variant="ghost" size="icon"><Instagram className="h-6 w-6" /></Button>
-                </a>
-                <a
+                  >
+                    <Instagram className="h-6 w-6" />
+                  </EditableLink>
+                  <EditableLink
                     href={currentProfile.contact.social.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    onSave={(value) => handleSaveContact('contact.social.linkedin', value)}
+                    isAdmin={isAdmin}
                     aria-label="LinkedIn"
-                    className="text-muted-foreground hover:text-primary transition-colors"
-                    >
-                     <Button variant="ghost" size="icon"><Linkedin className="h-6 w-6" /></Button>
-                </a>
-                <a
+                  >
+                    <Linkedin className="h-6 w-6" />
+                  </EditableLink>
+                  <EditableLink
                     href={`mailto:${currentProfile.contact.email}`}
+                    onSave={(value) => handleSaveContact('contact.email', value)}
+                    isAdmin={isAdmin}
                     aria-label="Email"
-                    className="text-muted-foreground hover:text-primary transition-colors"
-                    >
-                     <Button variant="ghost" size="icon"><Mail className="h-6 w-6" /></Button>
-                </a>
+                    isMail
+                  >
+                    <Mail className="h-6 w-6" />
+                  </EditableLink>
               </div>
           </div>
           <div className="relative hidden md:flex items-center justify-center">
-            <Image
+             <Image
               src="https://storage.googleapis.com/aai-web-samples/tweety-transparent.png"
               alt="Tweety Bird"
               width={350}
