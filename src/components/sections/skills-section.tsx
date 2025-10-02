@@ -10,7 +10,7 @@ import { useCollection } from '@/firebase';
 import type { Skill } from '@/lib/types';
 import { useEditMode } from '../edit-mode-provider';
 import { Button } from '../ui/button';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Edit } from 'lucide-react';
 import { Skeleton } from '../ui/skeleton';
 import { EditSkillForm } from '../edit-skill-form';
 
@@ -70,7 +70,7 @@ const SkillsSection = () => {
            </div>
         ) : (
           <Tabs defaultValue={categories[0]} className="w-full max-w-4xl mx-auto">
-            <TabsList className={`grid w-full grid-cols-${categories.length}`}>
+            <TabsList className={`grid w-full grid-cols-${categories.length > 0 ? categories.length : 1}`}>
               {categories.map((category) => (
                 <TabsTrigger key={category} value={category}>
                   {category}
@@ -96,8 +96,9 @@ const SkillsSection = () => {
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-medium text-primary">{skill.level}%</span>
                             {isEditing && (
-                              <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100" onClick={() => handleEdit(skill)}>
-                                Edit
+                              <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100" onClick={() => handleEdit(skill)}>
+                                <Edit className="h-4 w-4" />
+                                <span className="sr-only">Edit Skill</span>
                               </Button>
                             )}
                           </div>
