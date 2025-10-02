@@ -1,11 +1,14 @@
 'use client';
 
 import { useDoc } from '../firestore/use-doc';
-import { useUser } from './use-user';
+import { useUser } from '../provider';
 
 // A hook to fetch the user's profile from Firestore
 export function useUserProfile() {
-  const { user, loading: userLoading } = useUser();
+  const user = useUser();
+  // We use the user object from the central provider.
+  const userLoading = useUser() === undefined;
+
   const path = user ? `users/${user.uid}` : null;
   
   // We disable the hook if there is no user

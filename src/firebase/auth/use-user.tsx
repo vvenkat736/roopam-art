@@ -1,4 +1,8 @@
 'use client';
+
+// This file is deprecated and will be removed in a future update.
+// Please use `useUser` from `@/firebase/provider` instead.
+
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../provider';

@@ -13,10 +13,11 @@ import {
   SheetTrigger,
   SheetClose,
 } from '@/components/ui/sheet';
-import { useUser } from '@/firebase/auth/use-user';
-import { getAuth, signOut } from 'firebase/auth';
+import { useUser, useAuth } from '@/firebase/provider';
+import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useFirebase } from '@/firebase/provider';
 
 
 const navLinks = [
@@ -27,7 +28,8 @@ const navLinks = [
 ];
 
 const Header = () => {
-  const { user, loading } = useUser();
+  const { user, loading } = useFirebase();
+  const auth = useAuth();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -47,7 +49,7 @@ const Header = () => {
   };
   
   const handleLogout = async () => {
-    const auth = getAuth();
+    if (!auth) return;
     await signOut(auth);
     router.push('/');
   };
