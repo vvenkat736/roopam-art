@@ -8,12 +8,13 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig: FirebaseOptions = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "gambroos-den",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID",
+  apiKey: "AIzaSyCofTUzhFGXG5pRwLfGnCsN1ySAEg9tuGM",
+  authDomain: "gambroosden.firebaseapp.com",
+  projectId: "gambroosden",
+  storageBucket: "gambroosden.appspot.com",
+  messagingSenderId: "83683764671",
+  appId: "1:83683764671:web:00fda124597a0977ab990a",
+  measurementId: "G-557SM104BJ"
 };
 
 export const app = initializeApp(firebaseConfig);
