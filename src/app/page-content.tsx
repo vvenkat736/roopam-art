@@ -13,7 +13,7 @@ import Footer from '@/components/footer';
 import LoadingScreen from '@/components/loading-screen';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
-import { User, LogIn } from 'lucide-react';
+import { User, LogIn, Loader2 } from 'lucide-react';
 import { useFirebase } from '@/firebase';
 
 type PageState = 'loading' | 'welcome' | 'viewing';
@@ -24,21 +24,19 @@ export default function PageContent() {
   const { user, loading: userLoading } = useFirebase();
 
   useEffect(() => {
-    // If Firebase is still checking auth state, show loading
+    // While firebase auth is initializing, show a loading state.
     if (userLoading) {
       setPageState('loading');
       return;
     }
-    
-    // If a user is logged in, go directly to viewing mode
+
+    // Once auth state is confirmed, check if a user is logged in.
     if (user) {
+      // If user is logged in, go directly to the main content.
       setPageState('viewing');
     } else {
-      // If no user, show the welcome screen after a brief delay
-      const timer = setTimeout(() => {
-        setPageState('welcome');
-      }, 1500);
-      return () => clearTimeout(timer);
+      // If no user is logged in, show the welcome/choice screen.
+      setPageState('welcome');
     }
   }, [user, userLoading]);
 
