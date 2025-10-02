@@ -57,7 +57,7 @@ export async function login(credentials: AuthInput) {
     );
     const user = userCredential.user;
     return { uid: user.uid, email: user.email };
-  } catch (error: any)
+  } catch (error: any) {
     console.error("Login error:", error.code, error.message);
     // Provide more user-friendly error messages
     switch (error.code) {
