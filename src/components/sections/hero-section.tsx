@@ -5,10 +5,13 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Mail, Twitter, Instagram, Linkedin, Download } from 'lucide-react';
 import { profile } from '@/lib/data';
+import { Doodle } from '../doodle';
 
 const HeroSection = () => {
   return (
-    <section id="home" className="w-full bg-background overflow-hidden">
+    <section id="home" className="relative w-full bg-background overflow-hidden">
+      <Doodle doodle="swirl" className="top-0 left-0 w-64 h-64 opacity-50" />
+      <Doodle doodle="sparkle" className="bottom-1/4 right-1/4 w-32 h-32" />
       <div className="container mx-auto px-4 md:px-6 py-12 md:py-24">
         <div className="grid gap-6 lg:grid-cols-1 xl:grid-cols-[1fr_550px] lg:gap-12">
           <div className="flex flex-col justify-center space-y-4">

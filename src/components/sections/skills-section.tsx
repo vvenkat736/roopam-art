@@ -3,10 +3,12 @@ import { skills } from '@/lib/data';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
+import { Doodle } from '../doodle';
 
 const SkillsSection = () => {
   return (
-    <section id="skills" className="w-full bg-background">
+    <section id="skills" className="w-full bg-background relative">
+       <Doodle doodle="lines" className="top-10 right-10 w-48 h-48 opacity-30" />
       <div className="container mx-auto px-4 md:px-6">
         <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
           <div className="space-y-2">

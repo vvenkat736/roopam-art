@@ -2,10 +2,12 @@ import React from 'react';
 import { education } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { GraduationCap } from 'lucide-react';
+import { Doodle } from '../doodle';
 
 const EducationSection = () => {
   return (
-    <section id="education" className="w-full bg-secondary/30">
+    <section id="education" className="w-full bg-secondary/30 relative">
+      <Doodle doodle="leaf" className="bottom-0 left-10 w-32 h-32 opacity-80" />
       <div className="container mx-auto px-4 md:px-6">
         <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
           <div className="space-y-2">
