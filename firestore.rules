@@ -1,105 +1,70 @@
 /**
- * @fileoverview Firestore Security Rules for the art portfolio application.
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a public read-only model for artworks, skills, and education,
+ *              allowing anyone to view the data, but restricting modifications. The profile data
+ *              is also public read-only. This configuration prioritizes ease of access for
+ *              displaying portfolio content.
  *
- * Core Philosophy:
- * This ruleset prioritizes secure data access based on a combination of public read access for certain collections and role-based or owner-only write access.
+ * @dataStructure
+ * - `/site/profile`: Contains the public profile information.
+ * - `/artworks`: Contains artwork data.
+ * - `/skills`: Contains skill data.
+ * - `/education`: Contains education data.
  *
- * Data Structure:
- * The Firestore database consists of several top-level collections:
- * - /site/profile: Contains the public profile information for the portfolio site.
- * - /artworks: Contains a list of artworks available on the site.
- * - /skills: Contains a list of skills.
- * - /education: Contains a list of education entries.
- *
- * Key Security Decisions:
- * - Public Read Access: The artworks, skills, and education collections are publicly readable to allow anyone to view the portfolio content without authentication.
- * - Owner-Only Writes: The site/profile document can only be updated by an authenticated user. This could be changed to role-based access if needed later (e.g., only admins can edit the profile).
- * - No User Listing: User listing is not supported in this application, increasing privacy.
- * - Flexible Data Shapes: Data validation is minimized to allow rapid prototyping, but authorization checks are strict.
+ * @keySecurityDecisions
+ * - No write access is granted to any user for profile, artworks, skills, and education. This is a public read-only configuration.
+ * - Listing of profile data, artworks, skills, and education is allowed for everyone.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Rules for the /site/profile document.
+     * @description Allows anyone to read the profile data, but no one to modify it.
      * @path /site/profile
-     * @allow (get) Anyone can read the profile.
-     * @allow (update) Only the authenticated user can update the profile.
-     * @deny (create) No one can create a new profile.
-     * @deny (delete) No one can delete the profile.
-     * @principle Owner-only writes with public read access.
+     * @allow (get, list) Anyone can read the profile.
+     * @deny (create, update, delete) No one can modify the profile.
+     * @principle Public read-only for profile data.
      */
     match /site/profile {
-      allow get: if true;
-      allow list: if false;
-      allow create: if false;
-      allow update: if isSignedIn();
-      allow delete: if false;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Rules for the /artworks collection.
+     * @description Allows anyone to read artworks, but no one to modify them.
      * @path /artworks
-     * @allow (get, list) Anyone can read the artworks.
-     * @allow (create) TODO: Add owner validation once the schema is updated with an ownership field.
-     * @allow (update) TODO: Add owner validation once the schema is updated with an ownership field.
-     * @allow (delete) TODO: Add owner validation once the schema is updated with an ownership field.
-     * @principle Public read access with owner-only writes.
+     * @allow (get, list) Anyone can read artworks.
+     * @deny (create, update, delete) No one can modify artworks.
+     * @principle Public read-only for artworks.
      */
     match /artworks/{artworkId} {
-      allow get: if true;
-      allow list: if true;
-      // CRITICAL: Cannot implement owner-only writes. The 'Artwork' entity is missing an 'ownerId' or 'authorId' field.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
-    }
-
-   /**
-     * @description Rules for the /skills collection.
-     * @path /skills
-     * @allow (get, list) Anyone can read the skills.
-     * @allow (create) TODO: Add owner validation once the schema is updated with an ownership field.
-     * @allow (update) TODO: Add owner validation once the schema is updated with an ownership field.
-     * @allow (delete) TODO: Add owner validation once the schema is updated with an ownership field.
-     * @principle Public read access with owner-only writes.
-     */
-    match /skills/{skillId} {
-      allow get: if true;
-      allow list: if true;
-        // CRITICAL: Cannot implement owner-only writes. The 'Skill' entity is missing an 'ownerId' or 'authorId' field.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Rules for the /education collection.
-     * @path /education
-     * @allow (get, list) Anyone can read the education entries.
-     * @allow (create) TODO: Add owner validation once the schema is updated with an ownership field.
-     * @allow (update) TODO: Add owner validation once the schema is updated with an ownership field.
-     * @allow (delete) TODO: Add owner validation once the schema is updated with an ownership field.
-     * @principle Public read access with owner-only writes.
+     * @description Allows anyone to read skills, but no one to modify them.
+     * @path /skills
+     * @allow (get, list) Anyone can read skills.
+     * @deny (create, update, delete) No one can modify skills.
+     * @principle Public read-only for skills.
      */
-    match /education/{educationId} {
-      allow get: if true;
-      allow list: if true;
-       // CRITICAL: Cannot implement owner-only writes. The 'Education' entity is missing an 'ownerId' or 'authorId' field.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    match /skills/{skillId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
-  }
-
-  // Helper function to determine if a user is signed in.
-  function isSignedIn() {
-    return request.auth != null;
-  }
-
-  // Helper function to check if the requesting user is the owner of the resource.
-  function isOwner(userId) {
-    return request.auth.uid == userId;
-  }
-
-  //Helper function to check if the requesting user is the existing owner of the resource.
-  function isExistingOwner(userId) {
-    return isOwner(userId) && resource != null;
+    /**
+     * @description Allows anyone to read education entries, but no one to modify them.
+     * @path /education
+     * @allow (get, list) Anyone can read education entries.
+     * @deny (create, update, delete) No one can modify education entries.
+     * @principle Public read-only for education entries.
+     */
+    match /education/{educationId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
   }
 }
