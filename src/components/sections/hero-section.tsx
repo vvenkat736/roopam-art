@@ -79,14 +79,16 @@ const HeroSection = () => {
     const profileRef = doc(db, 'site', 'profile');
     const dataToSave = { [fieldName]: newValue };
     
-    setDoc(profileRef, dataToSave, { merge: true }).catch(async (serverError) => {
+    try {
+        await setDoc(profileRef, dataToSave, { merge: true });
+    } catch (serverError: any) {
         const permissionError = new FirestorePermissionError({
             path: profileRef.path,
             operation: 'update',
             requestResourceData: dataToSave,
         } satisfies SecurityRuleContext);
         errorEmitter.emit('permission-error', permissionError);
-    });
+    }
   };
 
   const EditButton = ({ onClick }: { onClick: () => void }) => {
@@ -241,4 +243,6 @@ const HeroSection = () => {
 };
 
 export default HeroSection;
+    
+
     
