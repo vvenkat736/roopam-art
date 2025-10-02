@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Download, Mail, Twitter, Instagram, Linkedin, Edit, Save, X } from 'lucide-react';
 import { Doodle } from '../doodle';
-import { useUser } from '@/firebase/auth/use-user';
+import { useAdmin } from '@/firebase/auth/use-admin';
 import { doc, setDoc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase/provider';
 import { useDoc } from '@/firebase/firestore/use-doc';
@@ -61,7 +61,7 @@ const EditableField = ({
 };
 
 const HeroSection = () => {
-  const { user } = useUser();
+  const { isAdmin } = useAdmin();
   const db = useFirestore();
   const { data: profileData, loading, error } = useDoc<ProfileData>('site/profile');
 
@@ -72,7 +72,7 @@ const HeroSection = () => {
   const profile = profileData || staticProfile;
   
   const handleSave = async (fieldName: string, newValue: string) => {
-    if (!db || !user || !user.email) return;
+    if (!db || !isAdmin) return;
     
     const profileRef = doc(db, 'site', 'profile');
     try {
@@ -83,7 +83,7 @@ const HeroSection = () => {
   };
 
   const EditButton = ({ onClick }: { onClick: () => void }) => {
-    if (!user) return null;
+    if (!isAdmin) return null;
     return (
       <Button
         size="icon"
