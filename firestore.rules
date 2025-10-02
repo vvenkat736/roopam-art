@@ -1,72 +1,94 @@
+/**
+ * @fileoverview Firestore Security Rules for the application.
+ *
+ * Core Philosophy:
+ * This ruleset prioritizes ease of prototyping by focusing on authorization and omitting most data validation.
+ * All data is publicly readable to enable guest access.
+ * Write access is restricted to prevent unauthorized modifications.
+ *
+ * Data Structure:
+ * The Firestore database contains four top-level collections: 'site', 'artworks', 'skills', and 'education'.
+ *  - `/site/profile`: Contains the site's profile.
+ *  - `/artworks`: Contains artwork entries.
+ *  - `/skills`: Contains skill entries.
+ *  - `/education`: Contains education entries.
+ *
+ * Key Security Decisions:
+ * - All collections are publicly readable to enable guest access without authentication.
+ * - Write access to all collections requires the user to be authenticated.
+ *
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description This ruleset allows public read access to all data (profile, artworks, skills, and education) and restricts write access to none.
-     * @data_structure Data is organized into top-level collections: /site/profile, /artworks, /skills, and /education.
-     * @key_security_decisions Read-only collections are exposed for public consumption.  Write operations are explicitly disabled.
-     */
-
-    // Helper function to check if a user is signed in.
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Rules for the /site/profile document.
+     * @description Grants public read access, and requires authentication for write access to site profile.
      * @path /site/profile
-     * @allow (get, list): Any user can read the profile.
-     * @deny (create, update, delete): No user can write to the profile.
-     * @principle Provides public read-only access to site profile information.
+     * @allow (get, list): Any user (guest or authenticated).
+     * @allow (create, update, delete): An authenticated user.
+     * @deny (create, update, delete): A non-authenticated user.
+     * @principle Allows public read access but enforces authentication for write operations.
      */
     match /site/profile {
-      allow get, list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
     }
 
     /**
-     * @description Rules for the /artworks collection.
+     * @description Grants public read access, and requires authentication for write access to artworks.
      * @path /artworks
-     * @allow (get, list): Any user can read the artworks.
-     * @deny (create, update, delete): No user can write to the artworks.
-     * @principle Provides public read-only access to the artwork data.
+     * @allow (get, list): Any user (guest or authenticated).
+     * @allow (create, update, delete): An authenticated user.
+     * @deny (create, update, delete): A non-authenticated user.
+     * @principle Allows public read access but enforces authentication for write operations.
      */
     match /artworks/{artworkId} {
-      allow get, list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+
+    /**
+     * @description Grants public read access, and requires authentication for write access to skills.
+     * @path /skills
+     * @allow (get, list): Any user (guest or authenticated).
+     * @allow (create, update, delete): An authenticated user.
+     * @deny (create, update, delete): A non-authenticated user.
+     * @principle Allows public read access but enforces authentication for write operations.
+     */
+    match /skills/{skillId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
     }
 
      /**
-      * @description Rules for the /skills collection.
-      * @path /skills
-      * @allow (get, list): Any user can read the skills.
-      * @deny (create, update, delete): No user can write to the skills.
-      * @principle Provides public read-only access to the skills data.
+      * @description Grants public read access, and requires authentication for write access to education.
+      * @path /education
+      * @allow (get, list): Any user (guest or authenticated).
+      * @allow (create, update, delete): An authenticated user.
+      * @deny (create, update, delete): A non-authenticated user.
+      * @principle Allows public read access but enforces authentication for write operations.
       */
-    match /skills/{skillId} {
-      allow get, list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
-    }
-
-    /**
-     * @description Rules for the /education collection.
-     * @path /education
-     * @allow (get, list): Any user can read the education entries.
-     * @deny (create, update, delete): No user can write to the education entries.
-     * @principle Provides public read-only access to the education data.
-     */
     match /education/{educationId} {
-      allow get, list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
     }
+  }
+
+  // Helper function to determine if a user is signed in.
+  function isSignedIn() {
+    return request.auth != null;
   }
 }

@@ -1,8 +1,11 @@
 
 'use client';
-import { useEffect, useState } from 'react';
-import { doc, onSnapshot, type Firestore } from 'firebase/firestore';
+import { useEffect, useState, useMemo } from 'react';
+import { doc, onSnapshot } from 'firebase/firestore';
 import { useFirestore } from '../provider';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
+
 
 export function useDoc<T>(path: string | null) {
   const db = useFirestore();
@@ -10,16 +13,19 @@ export function useDoc<T>(path: string | null) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
+  const docRef = useMemo(() => {
+    if (!db || !path) return null;
+    return doc(db, path);
+  }, [db, path]);
+
   useEffect(() => {
-    // Only run if the path is not null
-    if (!db || !path) {
+    if (!docRef) {
       setLoading(false);
       setData(null);
       return;
     }
     
     setLoading(true);
-    const docRef = doc(db, path);
     const unsubscribe = onSnapshot(
       docRef,
       (doc) => {
@@ -31,13 +37,20 @@ export function useDoc<T>(path: string | null) {
         setLoading(false);
       },
       (err) => {
+        if (path) {
+            const permissionError = new FirestorePermissionError({
+                path: path,
+                operation: 'get',
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        }
         setError(err);
         setLoading(false);
       }
     );
 
     return () => unsubscribe();
-  }, [db, path]);
+  }, [docRef, path]);
 
   return { data, loading, error };
 }

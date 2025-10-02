@@ -10,8 +10,10 @@ import {
   type DocumentData,
   orderBy,
 } from 'firebase/firestore';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useFirestore } from '../provider';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export function useCollection<T>(path: string, order?: string, field?: string, value?: string) {
   const db = useFirestore();
@@ -19,15 +21,10 @@ export function useCollection<T>(path: string, order?: string, field?: string, v
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
-  useEffect(() => {
-    if (!db) {
-      setLoading(false);
-      return;
-    }
+  const collectionQuery = useMemo(() => {
+    if (!db) return null;
 
-    let q: Query<DocumentData>;
     const collectionRef = collection(db, path);
-    
     const queryConstraints = [];
     if (field && value) {
       queryConstraints.push(where(field, '==', value));
@@ -35,11 +32,19 @@ export function useCollection<T>(path: string, order?: string, field?: string, v
     if (order) {
       queryConstraints.push(orderBy(order));
     }
+    return query(collectionRef, ...queryConstraints);
+  }, [db, path, order, field, value]);
 
-    q = query(collectionRef, ...queryConstraints);
-    
+
+  useEffect(() => {
+    if (!collectionQuery) {
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
     const unsubscribe = onSnapshot(
-      q,
+      collectionQuery,
       (snapshot) => {
         const documents = snapshot.docs.map((doc) => ({
           id: doc.id,
@@ -49,14 +54,18 @@ export function useCollection<T>(path: string, order?: string, field?: string, v
         setLoading(false);
       },
       (err) => {
+         const permissionError = new FirestorePermissionError({
+            path: path,
+            operation: 'list',
+        });
+        errorEmitter.emit('permission-error', permissionError);
         setError(err);
         setLoading(false);
-        console.error(`Error fetching collection ${path}:`, err);
       }
     );
 
     return () => unsubscribe();
-  }, [db, path, field, value, order]);
+  }, [collectionQuery, path]);
 
   return { data, loading, error };
 }
