@@ -1,15 +1,62 @@
+
 import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AiCommissionForm } from '@/components/ai-commission-form';
-import { Mail, PenSquare } from 'lucide-react';
+import { Mail, PenSquare, Twitter, Instagram, Linkedin, Phone } from 'lucide-react';
 import { Doodle } from '../doodle';
+import { profile } from '@/lib/data';
+import { Icons } from '../icons';
 
-// A placeholder for a general contact form
-const GeneralContactForm = () => (
-    <div className="text-center p-8 border-2 border-dashed rounded-lg">
-        <h3 className="text-lg font-semibold">General Contact Form</h3>
-        <p className="text-muted-foreground mt-2">This is a placeholder for a general contact form. For now, please use the commission form or email the artist directly.</p>
+// A business card component
+const BusinessCard = () => (
+    <div className="p-8 rounded-lg bg-card border-2 border-dashed">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="flex-shrink-0">
+                <Icons.logo className="h-32 w-32 text-primary" />
+            </div>
+            <div className="flex-1 space-y-4 text-center md:text-left">
+                <div className="space-y-1">
+                    <h3 className="text-2xl font-bold text-primary">{profile.name}</h3>
+                    <p className="text-muted-foreground">{profile.title}</p>
+                </div>
+                <div className="space-y-2">
+                    <a href={`mailto:${profile.contact.email}`} className="flex items-center justify-center md:justify-start gap-3 hover:text-primary transition-colors">
+                        <Mail className="h-5 w-5" />
+                        <span>{profile.contact.email}</span>
+                    </a>
+                </div>
+                 <div className="flex items-center justify-center md:justify-start gap-4 pt-2">
+                    <a
+                      href={profile.contact.social.twitter}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Twitter"
+                      className="text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      <Twitter className="h-6 w-6" />
+                    </a>
+                    <a
+                      href={profile.contact.social.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Instagram"
+                      className="text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      <Instagram className="h-6 w-6" />
+                    </a>
+                    <a
+                      href={profile.contact.social.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="LinkedIn"
+                      className="text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      <Linkedin className="h-6 w-6" />
+                    </a>
+                 </div>
+            </div>
+        </div>
     </div>
 );
 
@@ -59,13 +106,13 @@ const ContactSection = () => {
                  <TabsContent value="general">
                     <Card>
                          <CardHeader>
-                            <CardTitle>General Inquiries</CardTitle>
+                            <CardTitle>Contact Card</CardTitle>
                             <CardDescription>
                                 For questions, collaborations, or any other inquiries, please feel free to reach out.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <GeneralContactForm />
+                            <BusinessCard />
                         </CardContent>
                     </Card>
                 </TabsContent>
