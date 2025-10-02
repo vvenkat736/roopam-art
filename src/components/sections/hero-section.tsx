@@ -139,7 +139,7 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
                         <Skeleton className="h-4 w-5/6" />
                     </div>
                  ) : <EditableField
-                  initialValue={currentProfile.bio}
+                  initialValue={currentProfile.bio || ""}
                   onSave={(value) => handleSave('bio', value)}
                   isAdmin={isAdmin}
                   multiline
@@ -221,12 +221,12 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
           </div>
           <div className="relative hidden md:flex items-center justify-center">
              <Image
-              src="https://storage.googleapis.com/aai-web-samples/tweety-transparent.png"
-              alt="Tweety Bird"
+              src="https://picsum.photos/seed/hero/350/460"
+              alt="Hero image"
               width={350}
               height={460}
-              className="object-contain relative z-10 animate-sway"
-              data-ai-hint="cartoon bird transparent"
+              className="object-contain relative z-10 animate-sway rounded-lg"
+              data-ai-hint="artistic photo"
             />
           </div>
         </div>
