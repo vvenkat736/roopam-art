@@ -1,7 +1,6 @@
 
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ArtworkGallerySection from '@/components/sections/artwork-gallery-section';
 import ContactSection from '@/components/sections/contact-section';
@@ -20,14 +19,10 @@ export default function PageContent() {
   const router = useRouter();
   const { user, loading: userLoading } = useFirebase();
 
-  // This state is just to trigger a re-render to show the main content
-  // for guests, without needing a full page reload or complex state management.
-  const [isGuest, setIsGuest] = useState(false);
-
   if (userLoading) {
     return <LoadingScreen />;
   }
-  
+
   // If a user is logged in, show the main content directly.
   if (user) {
     return (
@@ -45,7 +40,13 @@ export default function PageContent() {
     );
   }
   
-  // If guest mode is activated, show the main content.
+  // If no user, show the welcome screen.
+  // The 'View as Guest' button will re-render this component, but since 'user' will still be null,
+  // it needs a way to show the content. A simple solution is a temporary client-side state.
+  // A better long-term solution might involve URL query params or a more complex state management.
+  // For now, this is a minimal-change fix. A quick local state will do.
+  const [isGuest, setIsGuest] = React.useState(false);
+  
   if (isGuest) {
      return (
       <div className="flex flex-col min-h-[100dvh] bg-background animate-fade-in">
@@ -61,6 +62,7 @@ export default function PageContent() {
       </div>
     );
   }
+
 
   // If no user and not a guest, show the welcome screen.
   return (
