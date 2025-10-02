@@ -50,7 +50,7 @@ export function useFirebase() {
     if (context === undefined) {
         throw new Error('useFirebase must be used within a FirebaseProvider');
     }
-  return context as Omit<FirebaseContextValue, 'user' | 'loading'> & { user: null, loading: false };
+  return context;
 }
 
 export function useAuth() {

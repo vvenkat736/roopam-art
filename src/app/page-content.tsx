@@ -52,7 +52,7 @@ function MainContent({ isAdmin }: { isAdmin: boolean }) {
         <EducationSection isAdmin={isAdmin} />
         <ContactSection />
       </main>
-      <Footer />
+      <Footer isAdmin={isAdmin} />
     </div>
   );
 

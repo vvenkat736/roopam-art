@@ -8,7 +8,7 @@ const firebaseConfig: FirebaseOptions = {
   apiKey: "AIzaSyCofTUzhFGXG5pRwLfGnCsN1ySAEg9tuGM",
   authDomain: "gambroosden.firebaseapp.com",
   projectId: "gambroosden",
-  storageBucket: "gambroosden.firebasestorage.app",
+  storageBucket: "gambroosden.appspot.com",
   messagingSenderId: "83683764671",
   appId: "1:83683764671:web:00fda124597a0977ab990a",
   measurementId: "G-557SM104BJ"

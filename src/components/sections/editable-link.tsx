@@ -50,7 +50,7 @@ export const EditableLink: React.FC<EditableLinkProps> = ({
     setIsEditing(false);
   };
   
-  if (!isAdmin || !isGloballyEditing) {
+  if (!isAdmin) {
     return (
         <a
             href={href}
@@ -59,10 +59,25 @@ export const EditableLink: React.FC<EditableLinkProps> = ({
             aria-label={props['aria-label']}
             className="text-muted-foreground hover:text-primary transition-colors"
         >
-            <Button variant="ghost" size="icon">{children}</Button>
+          {children}
         </a>
     );
   }
+
+  if (!isGloballyEditing) {
+      return (
+        <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={props['aria-label']}
+            className="text-muted-foreground hover:text-primary transition-colors"
+        >
+            {children}
+        </a>
+      )
+  }
+
 
   return (
     <Popover open={isEditing} onOpenChange={setIsEditing}>
@@ -80,10 +95,12 @@ export const EditableLink: React.FC<EditableLinkProps> = ({
             </p>
           </div>
           <div className="flex items-center gap-2">
+             <Link className="h-4 w-4 text-muted-foreground" />
             <Input
               value={value}
               onChange={(e) => setValue(e.target.value)}
               className="flex-grow"
+              placeholder={isMail ? 'your@email.com' : 'https://...'}
             />
             <Button size="icon" variant="ghost" onClick={handleSave}>
               <Check className="h-4 w-4" />
