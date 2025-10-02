@@ -1,11 +1,11 @@
 
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Download, Mail, Twitter, Instagram, Linkedin } from 'lucide-react';
+import { Download, Mail, Twitter, Instagram, Linkedin, Upload, Loader2 } from 'lucide-react';
 import { Doodle } from '../doodle';
 import { profile as initialProfile } from '@/lib/data';
 import { useDoc } from '@/firebase';
@@ -13,15 +13,67 @@ import type { ProfileData } from '@/lib/types';
 import { EditableField } from './editable-field';
 import { doc, setDoc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
+import { getStorage, ref, getDownloadURL, uploadBytes } from 'firebase/storage';
+import { useEditMode } from '../edit-mode-provider';
+import { useToast } from '@/hooks/use-toast';
 
 const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
   const { data: profile, loading } = useDoc<ProfileData>('site/profile');
   const db = useFirestore();
+  const editModeContext = useEditMode();
+  const isEditing = isAdmin && editModeContext?.isEditing;
+  const { toast } = useToast();
+
+  const [resumeUrl, setResumeUrl] = useState('/resume.pdf');
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const storage = getStorage();
+    const resumeRef = ref(storage, 'resume/resume.pdf');
+    getDownloadURL(resumeRef)
+      .then((url) => setResumeUrl(url))
+      .catch((error) => {
+        // If it doesn't exist, we just keep the default.
+        console.log("No resume found in storage, using default.");
+      });
+  }, []);
 
   const handleSave = async (field: keyof ProfileData, value: string) => {
     if (!db || !profile) return;
     const profileRef = doc(db, 'site/profile');
     await setDoc(profileRef, { [field]: value }, { merge: true });
+  };
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+  
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    try {
+      const storage = getStorage();
+      const resumeRef = ref(storage, 'resume/resume.pdf');
+      await uploadBytes(resumeRef, file);
+      const newUrl = await getDownloadURL(resumeRef);
+      setResumeUrl(newUrl);
+      toast({
+        title: "Resume Uploaded",
+        description: "Your new resume has been uploaded successfully.",
+      });
+    } catch (error) {
+      console.error("Error uploading resume:", error);
+      toast({
+        variant: "destructive",
+        title: "Upload Failed",
+        description: "There was a problem uploading your resume.",
+      });
+    } finally {
+      setIsUploading(false);
+    }
   };
   
   const currentProfile = profile || initialProfile;
@@ -61,12 +113,36 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
               <Link href="#gallery">
                 <Button size="lg" className="w-full min-[400px]:w-auto">View Artwork</Button>
               </Link>
-              <a href="/resume.pdf" download="Rangapriya-Aravamudhan-Resume.pdf">
+              <a href={resumeUrl} download="Rangapriya-Aravamudhan-Resume.pdf" target="_blank" rel="noopener noreferrer">
                 <Button size="lg" variant="outline" className="w-full min-[400px]:w-auto">
                     <Download className="mr-2 h-4 w-4" />
                     Download Resume
                 </Button>
               </a>
+               {isEditing && (
+                  <>
+                    <Button size="lg" variant="secondary" className="w-full min-[400px]:w-auto" onClick={handleUploadClick} disabled={isUploading}>
+                        {isUploading ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Uploading...
+                            </>
+                        ) : (
+                            <>
+                                <Upload className="mr-2 h-4 w-4" />
+                                Upload Resume
+                            </>
+                        )}
+                    </Button>
+                    <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleFileChange}
+                        className="hidden"
+                        accept=".pdf"
+                    />
+                  </>
+               )}
             </div>
              <div className="flex items-center justify-start gap-2 pt-4">
                  <a
@@ -107,12 +183,12 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
           </div>
           <div className="relative hidden md:flex items-center justify-center">
             <Image
-              src="https://storage.googleapis.com/aai-web-samples/tweety.png"
+              src="https://storage.googleapis.com/aai-web-samples/tweety-transparent.png"
               alt="Tweety Bird"
               width={350}
               height={460}
               className="object-contain relative z-10 animate-sway"
-              data-ai-hint="cartoon bird"
+              data-ai-hint="cartoon bird transparent"
             />
           </div>
         </div>
