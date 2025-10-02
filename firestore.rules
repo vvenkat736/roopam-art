@@ -1,68 +1,69 @@
-/**
- * @file Firestore Security Rules
- * @core-philosophy This ruleset prioritizes simplicity and security above all else, focusing on making all content publicly readable while restricting modifications to authorized users.
- * @data-structure The data is structured into top-level collections for core entities: 'site', 'artworks', 'skills', and 'education'.
- * @key-security-decisions All write operations are explicitly denied. The data is to be modified directly in the admin side to ensure that it is reflected directly in the guest side. No rules are implemented for validating the shape of the data.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Grants public read access to the profile document and restricts write access.
+     * @description This ruleset allows public read access to all data (profile, artworks, skills, and education) and restricts write access to none.
+     * @data_structure Data is organized into top-level collections: /site/profile, /artworks, /skills, and /education.
+     * @key_security_decisions Read-only collections are exposed for public consumption.  Write operations are explicitly disabled.
+     */
+
+    // Helper function to check if a user is signed in.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Rules for the /site/profile document.
      * @path /site/profile
-     * @allow get, list: Anyone can read the profile.
-     * @deny create, update, delete: No one can modify the profile.
-     * @principle Allows public read access and restricts write access.
+     * @allow (get, list): Any user can read the profile.
+     * @deny (create, update, delete): No user can write to the profile.
+     * @principle Provides public read-only access to site profile information.
      */
     match /site/profile {
-      allow get: if true;
-      allow list: if true;
+      allow get, list: if true;
       allow create: if false;
       allow update: if false;
       allow delete: if false;
     }
 
     /**
-     * @description Grants public read access to the artworks collection and restricts write access.
+     * @description Rules for the /artworks collection.
      * @path /artworks
-     * @allow get, list: Anyone can read the artworks.
-     * @deny create, update, delete: No one can modify the artworks.
-     * @principle Allows public read access and restricts write access.
+     * @allow (get, list): Any user can read the artworks.
+     * @deny (create, update, delete): No user can write to the artworks.
+     * @principle Provides public read-only access to the artwork data.
      */
     match /artworks/{artworkId} {
-      allow get: if true;
-      allow list: if true;
+      allow get, list: if true;
       allow create: if false;
       allow update: if false;
       allow delete: if false;
     }
 
-    /**
-     * @description Grants public read access to the skills collection and restricts write access.
-     * @path /skills
-     * @allow get, list: Anyone can read the skills.
-     * @deny create, update, delete: No one can modify the skills.
-     * @principle Allows public read access and restricts write access.
-     */
+     /**
+      * @description Rules for the /skills collection.
+      * @path /skills
+      * @allow (get, list): Any user can read the skills.
+      * @deny (create, update, delete): No user can write to the skills.
+      * @principle Provides public read-only access to the skills data.
+      */
     match /skills/{skillId} {
-      allow get: if true;
-      allow list: if true;
+      allow get, list: if true;
       allow create: if false;
       allow update: if false;
       allow delete: if false;
     }
 
     /**
-     * @description Grants public read access to the education collection and restricts write access.
+     * @description Rules for the /education collection.
      * @path /education
-     * @allow get, list: Anyone can read the education entries.
-     * @deny create, update, delete: No one can modify the education entries.
-     * @principle Allows public read access and restricts write access.
+     * @allow (get, list): Any user can read the education entries.
+     * @deny (create, update, delete): No user can write to the education entries.
+     * @principle Provides public read-only access to the education data.
      */
     match /education/{educationId} {
-      allow get: if true;
-      allow list: if true;
+      allow get, list: if true;
       allow create: if false;
       allow update: if false;
       allow delete: if false;
