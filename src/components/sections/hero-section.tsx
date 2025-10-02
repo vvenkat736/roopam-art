@@ -8,8 +8,8 @@ import { profile } from '@/lib/data';
 
 const HeroSection = () => {
   return (
-    <section id="home" className="w-full bg-background">
-      <div className="container mx-auto px-4 md:px-6">
+    <section id="home" className="w-full bg-background overflow-hidden">
+      <div className="container mx-auto px-4 md:px-6 py-12 md:py-24">
         <div className="grid gap-6 lg:grid-cols-1 xl:grid-cols-[1fr_550px] lg:gap-12">
           <div className="flex flex-col justify-center space-y-4">
             <div className="space-y-4">
@@ -72,13 +72,13 @@ const HeroSection = () => {
               </div>
           </div>
           <div className="relative hidden xl:block">
-            <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-full blur-3xl opacity-20"></div>
-            <div className="absolute top-1/2 left-1/2 w-80 h-80 bg-primary rounded-full -translate-x-1/2 -translate-y-1/2 blur-2xl opacity-30 animate-blob"></div>
-            <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-accent rounded-full -translate-x-1/2 -translate-y-1/2 blur-2xl opacity-30 animate-blob animation-delay-2000"></div>
-            <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-secondary rounded-full -translate-x-1/4 -translate-y-1/4 blur-2xl opacity-30 animate-blob animation-delay-4000"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-full blur-3xl opacity-30"></div>
+            <div className="absolute top-1/2 left-1/2 w-80 h-80 bg-primary/80 rounded-full -translate-x-1/2 -translate-y-1/2 blur-2xl opacity-50 animate-blob"></div>
+            <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-accent/80 rounded-full -translate-x-1/2 -translate-y-1/2 blur-2xl opacity-50 animate-blob animation-delay-2000"></div>
+            <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-secondary/80 rounded-full -translate-x-1/4 -translate-y-1/4 blur-2xl opacity-50 animate-blob animation-delay-4000"></div>
              <style jsx>{`
                 .animate-blob {
-                  animation: blob 7s infinite;
+                  animation: blob 10s infinite;
                 }
                 .animation-delay-2000 {
                     animation-delay: 2s;
@@ -91,10 +91,10 @@ const HeroSection = () => {
                         transform: translate(0px, 0px) scale(1);
                     }
                     33% {
-                        transform: translate(30px, -50px) scale(1.1);
+                        transform: translate(40px, -60px) scale(1.2);
                     }
                     66% {
-                        transform: translate(-20px, 20px) scale(0.9);
+                        transform: translate(-30px, 30px) scale(0.8);
                     }
                     100% {
                         transform: translate(0px, 0px) scale(1);
