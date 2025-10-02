@@ -1,0 +1,49 @@
+import React from 'react';
+import { education } from '@/lib/data';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { GraduationCap } from 'lucide-react';
+
+const EducationSection = () => {
+  return (
+    <section id="education" className="w-full bg-secondary/30">
+      <div className="container mx-auto px-4 md:px-6">
+        <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
+          <div className="space-y-2">
+            <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
+              Education
+            </h2>
+            <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+              My academic journey has been a blend of art and science,
+              shaping my unique creative perspective.
+            </p>
+          </div>
+        </div>
+
+        <div className="relative max-w-3xl mx-auto">
+          <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-border -translate-x-1/2 hidden md:block"></div>
+          {education.map((edu, index) => (
+            <div key={index} className="relative mb-8 md:mb-12">
+              <div className="hidden md:block absolute top-1/2 left-1/2 -translate-y-1/2 -translate-x-1/2">
+                <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-primary-foreground">
+                    <GraduationCap className="w-5 h-5"/>
+                </div>
+              </div>
+              <Card className={`md:w-[calc(50%-2.5rem)] ${index % 2 === 0 ? 'md:ml-auto' : 'md:mr-auto'}`}>
+                <CardHeader>
+                  <CardTitle>{edu.institution}</CardTitle>
+                  <CardDescription>{edu.degree}</CardDescription>
+                  <p className="text-sm font-medium text-primary pt-1">{edu.period}</p>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">{edu.description}</p>
+                </CardContent>
+              </Card>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default EducationSection;

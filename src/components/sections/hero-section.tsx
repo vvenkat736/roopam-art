@@ -1,0 +1,103 @@
+import React from 'react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Mail, Twitter, Instagram, Linkedin } from 'lucide-react';
+import { profile } from '@/lib/data';
+
+const HeroSection = () => {
+  return (
+    <section id="home" className="w-full bg-background">
+      <div className="container mx-auto px-4 md:px-6">
+        <div className="grid gap-6 lg:grid-cols-1 xl:grid-cols-[1fr_550px] lg:gap-12">
+          <div className="flex flex-col justify-center space-y-4">
+            <div className="space-y-4">
+              <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
+                {profile.name}
+              </h1>
+              <h2 className="text-2xl font-medium text-muted-foreground sm:text-3xl">
+                {profile.title}
+              </h2>
+              <p className="max-w-[600px] text-foreground/80 md:text-xl">
+                {profile.bio}
+              </p>
+            </div>
+            <div className="flex flex-col gap-4 min-[400px]:flex-row">
+              <Link href="#gallery">
+                <Button size="lg" className="w-full min-[400px]:w-auto">View Artwork</Button>
+              </Link>
+              <div className="flex items-center justify-center gap-4">
+                 <a
+                    href={profile.contact.social.twitter}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Twitter"
+                    className="text-muted-foreground hover:text-primary transition-colors"
+                    >
+                    <Button variant="ghost" size="icon"><Twitter className="h-6 w-6" /></Button>
+                </a>
+                <a
+                    href={profile.contact.social.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram"
+                    className="text-muted-foreground hover:text-primary transition-colors"
+                    >
+                     <Button variant="ghost" size="icon"><Instagram className="h-6 w-6" /></Button>
+                </a>
+                <a
+                    href={profile.contact.social.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                    className="text-muted-foreground hover:text-primary transition-colors"
+                    >
+                     <Button variant="ghost" size="icon"><Linkedin className="h-6 w-6" /></Button>
+                </a>
+                <a
+                    href={`mailto:${profile.contact.email}`}
+                    aria-label="Email"
+                    className="text-muted-foreground hover:text-primary transition-colors"
+                    >
+                     <Button variant="ghost" size="icon"><Mail className="h-6 w-6" /></Button>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div className="relative hidden xl:block">
+            <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-full blur-3xl opacity-20"></div>
+            <div className="absolute top-1/2 left-1/2 w-80 h-80 bg-primary rounded-full -translate-x-1/2 -translate-y-1/2 blur-2xl opacity-30 animate-blob"></div>
+            <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-accent rounded-full -translate-x-1/2 -translate-y-1/2 blur-2xl opacity-30 animate-blob animation-delay-2000"></div>
+            <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-secondary rounded-full -translate-x-1/4 -translate-y-1/4 blur-2xl opacity-30 animate-blob animation-delay-4000"></div>
+             <style jsx>{`
+                .animate-blob {
+                  animation: blob 7s infinite;
+                }
+                .animation-delay-2000 {
+                    animation-delay: 2s;
+                }
+                .animation-delay-4000 {
+                    animation-delay: 4s;
+                }
+                @keyframes blob {
+                    0% {
+                        transform: translate(0px, 0px) scale(1);
+                    }
+                    33% {
+                        transform: translate(30px, -50px) scale(1.1);
+                    }
+                    66% {
+                        transform: translate(-20px, 20px) scale(0.9);
+                    }
+                    100% {
+                        transform: translate(0px, 0px) scale(1);
+                    }
+                }
+            `}</style>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default HeroSection;

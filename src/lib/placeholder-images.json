@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "artwork_1",
+      "description": "A vibrant abstract painting with a mix of warm and cool colors.",
+      "imageUrl": "https://images.unsplash.com/photo-1541512416146-3cf58d6b27cc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxhYnN0cmFjdCUyMHBhaW50aW5nfGVufDB8fHx8MTc1OTMyMzQ1MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract painting"
+    },
+    {
+      "id": "artwork_2",
+      "description": "A digital illustration of a mythical creature in a mystical forest.",
+      "imageUrl": "https://images.unsplash.com/photo-1655735223921-43367e3a36b5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxkaWdpdGFsJTIwaWxsdXN0cmF0aW9ufGVufDB8fHx8MTc1OTM2NDQ2OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "digital illustration"
+    },
+    {
+      "id": "artwork_3",
+      "description": "A serene landscape painting of a mountain range at sunrise.",
+      "imageUrl": "https://images.unsplash.com/photo-1705599773422-c1066356f801?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsYW5kc2NhcGUlMjBwYWludGluZ3xlbnwwfHx8fDE3NTkzNTc5NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "landscape painting"
+    },
+    {
+      "id": "artwork_4",
+      "description": "A detailed pencil sketch of a classical statue.",
+      "imageUrl": "https://images.unsplash.com/photo-1614558097757-bf9aa8fb830e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZW5jaWwlMjBza2V0Y2h8ZW58MHx8fHwxNzU5Mzg0MzQ5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pencil sketch"
+    },
+    {
+      "id": "artwork_5",
+      "description": "A colorful pop art piece inspired by comic books.",
+      "imageUrl": "https://images.unsplash.com/photo-1637703335900-4b9f4ac8a606?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwb3AlMjBhcnR8ZW58MHx8fHwxNzU5Mjg4NzkyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pop art"
+    },
+    {
+      "id": "artwork_6",
+      "description": "A watercolor painting of a bustling city street.",
+      "imageUrl": "https://images.unsplash.com/photo-1698944647582-6e00d3a2c4c2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx3YXRlcmNvbG9yJTIwY2l0eXxlbnwwfHx8fDE3NTkzMDc0Njl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "watercolor city"
+    }
+  ]
 }
