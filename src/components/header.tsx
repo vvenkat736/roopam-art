@@ -24,8 +24,11 @@ const navLinks = [
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
     };
@@ -36,6 +39,10 @@ const Header = () => {
   const handleLinkClick = () => {
     setIsMobileMenuOpen(false);
   };
+  
+  if (!mounted) {
+    return null;
+  }
 
   return (
     <header
