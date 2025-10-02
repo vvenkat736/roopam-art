@@ -147,7 +147,7 @@ const HeroSection = () => {
       <Doodle doodle="swirl" className="top-0 left-0 w-64 h-64 opacity-50" />
       <Doodle doodle="sparkle" className="bottom-1/4 right-1/4 w-32 h-32" />
       <div className="container mx-auto px-4 md:px-6 py-12 md:py-24">
-        <div className="grid gap-6 lg:grid-cols-1 xl:grid-cols-[1fr_550px] lg:gap-12">
+        <div className="grid gap-6 lg:grid-cols-[1fr,400px] xl:grid-cols-[1fr_550px] lg:gap-12">
           <div className="flex flex-col justify-center space-y-4">
             <div className="space-y-4">
               {renderEditable('name', 'h1')}
@@ -202,13 +202,14 @@ const HeroSection = () => {
                 </a>
               </div>
           </div>
-          <div className="relative hidden xl:flex items-center justify-center">
+          <div className="relative hidden lg:flex items-center justify-center">
+             <div className="absolute inset-0.5 rounded-full bg-primary/10 animate-pulse"></div>
             <Image
               src="https://storage.googleapis.com/aai-web-samples/tweety.png"
               alt="Tweety Bird"
               width={350}
               height={460}
-              className="object-contain"
+              className="object-contain relative z-10 animate-sway"
               data-ai-hint="cartoon bird"
             />
           </div>

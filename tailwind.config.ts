@@ -1,3 +1,4 @@
+
 import type {Config} from 'tailwindcss';
 
 export default {
@@ -96,12 +97,17 @@ export default {
             '0%': { opacity: '1' },
             '100%': { opacity: '0', visibility: 'hidden' },
         },
+         sway: {
+          '0%, 100%': { transform: 'rotate(-3deg) translateY(-5px)' },
+          '50%': { transform: 'rotate(3deg) translateY(5px)' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'fade-in': 'fade-in 1s ease-out forwards',
         'fade-out': 'fade-out 1s ease-out forwards',
+        sway: 'sway 8s ease-in-out infinite',
       },
     },
   },
