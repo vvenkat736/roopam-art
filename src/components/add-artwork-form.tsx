@@ -72,15 +72,16 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    let artworkData: any;
+    let artworkData: any; // Define artworkData here to be accessible in catch
+  
     try {
       // 1. Upload image to Firebase Storage
       const storage = getStorage(app);
       const imageRef = ref(storage, `artworks/${Date.now()}_${values.image.name}`);
       const snapshot = await uploadBytes(imageRef, values.image);
       const imageUrl = await getDownloadURL(snapshot.ref);
-
-      // 2. Prepare artwork data
+  
+      // 2. Prepare artwork data for Firestore
       artworkData = {
         title: values.title,
         description: values.description,
@@ -91,34 +92,37 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
         imageHint: values.imageHint || "",
         createdAt: serverTimestamp(),
       };
-      
+  
       // 3. Add artwork data to Firestore
       const artworksCollection = collection(db, 'artworks');
-      addDoc(artworksCollection, artworkData)
-        .then(() => {
-            toast({
-              title: "Artwork Added",
-              description: `"${values.title}" has been added to your gallery.`,
-            });
-            form.reset();
-            onOpenChange(false);
-        })
-        .catch(async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-                path: artworksCollection.path,
-                operation: 'create',
-                requestResourceData: artworkData,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        });
-      
-    } catch (error) {
-      console.error("Error adding new artwork:", error);
+      await addDoc(artworksCollection, artworkData);
+  
       toast({
-        variant: "destructive",
-        title: "Submission Failed",
-        description: error instanceof Error ? error.message : "There was a problem adding the artwork. Please try again.",
+        title: "Artwork Added",
+        description: `"${values.title}" has been added to your gallery.`,
       });
+      form.reset();
+      onOpenChange(false);
+  
+    } catch (error: any) {
+      console.error("Error adding new artwork:", error);
+      
+      // Check if it's a Firestore permission error and emit it
+      if (error.code && error.code.startsWith('permission-denied')) {
+        const permissionError = new FirestorePermissionError({
+            path: 'artworks',
+            operation: 'create',
+            requestResourceData: artworkData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      } else {
+        // Handle other errors (e.g., storage upload failed)
+        toast({
+          variant: "destructive",
+          title: "Submission Failed",
+          description: error.message || "There was a problem adding the artwork. Please try again.",
+        });
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -209,7 +213,7 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
                          <FormControl>
                             <SelectTrigger>
                                 <SelectValue placeholder="Select a category" />
-                            </Trigger>
+                            </SelectTrigger>
                          </FormControl>
                         <SelectContent>
                             {(['Biology', 'Botany', 'Microbiology', 'Educational'] as ArtworkCategory[]).map(cat => (
@@ -224,11 +228,11 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
               <FormField
                 control={form.control}
                 name="image"
-                render={({ field }) => (
+                render={({ field: { onChange, value, ...rest } }) => (
                   <FormItem>
                     <FormLabel>Artwork Image</FormLabel>
                     <FormControl>
-                      <Input type="file" accept="image/*" onChange={e => field.onChange(e.target.files?.[0])} />
+                      <Input type="file" accept="image/*" onChange={e => onChange(e.target.files?.[0])} {...rest} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -241,7 +245,7 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
                   <FormItem>
                     <FormLabel>Image Hint</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g. abstract painting" {...field} />
+                      <Input placeholder="e.g. abstract painting" {...field} value={field.value ?? ''} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
