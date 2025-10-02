@@ -6,7 +6,7 @@ import { Icons } from '@/components/icons';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, User } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -49,6 +49,10 @@ const Header = () => {
             </Link>
             <div className="flex items-center gap-2">
               <ThemeSwitcher />
+              <Button variant="outline" size="sm">
+                <User className="mr-2 h-4 w-4" />
+                Login
+              </Button>
               <div className="md:hidden">
                  <Button variant="ghost" size="icon">
                   <Menu className="h-6 w-6" />
@@ -87,6 +91,12 @@ const Header = () => {
 
         <div className="flex items-center gap-2">
           <ThemeSwitcher />
+          <div className="hidden md:flex">
+            <Button variant="outline" size="sm">
+              <User className="mr-2 h-4 w-4" />
+              Login
+            </Button>
+          </div>
           <div className="md:hidden">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger asChild>
@@ -122,6 +132,12 @@ const Header = () => {
                       </SheetClose>
                     ))}
                   </nav>
+                  <div className="mt-6">
+                     <Button variant="outline" className="w-full">
+                        <User className="mr-2 h-4 w-4" />
+                        Login
+                      </Button>
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>
