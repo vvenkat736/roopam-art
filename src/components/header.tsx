@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -7,13 +6,15 @@ import { Icons } from '@/components/icons';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, LogOut } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
   SheetClose,
 } from '@/components/ui/sheet';
+import { useUser } from '@/firebase/auth/use-user';
+
 
 const navLinks = [
   { href: '#gallery', label: 'Gallery' },
@@ -22,9 +23,11 @@ const navLinks = [
   { href: '#contact', label: 'Contact' },
 ];
 
-const Header = () => {
+const Header = ({ isAdmin }: { isAdmin: boolean }) => {
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { logout } = useUser();
+
 
   useEffect(() => {
     const handleScroll = () => {
@@ -37,6 +40,11 @@ const Header = () => {
   const handleLinkClick = () => {
     setIsMobileMenuOpen(false);
   };
+  
+  const handleLogout = async () => {
+    await logout();
+    window.location.href = '/';
+  }
 
   return (
     <header
@@ -64,6 +72,12 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center gap-2">
+          {isAdmin && (
+            <Button variant="outline" size="sm" onClick={handleLogout}>
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
+            </Button>
+          )}
           <ThemeSwitcher />
           <div className="md:hidden">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
@@ -99,6 +113,12 @@ const Header = () => {
                         </Link>
                       </SheetClose>
                     ))}
+                    {isAdmin && (
+                       <Button variant="outline" onClick={handleLogout} className="mt-4">
+                          <LogOut className="mr-2 h-4 w-4" />
+                          Logout
+                        </Button>
+                    )}
                   </nav>
                 </div>
               </SheetContent>

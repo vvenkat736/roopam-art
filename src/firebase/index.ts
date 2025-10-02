@@ -1,5 +1,3 @@
-
-
 'use client';
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
@@ -16,6 +14,8 @@ import {
 } from './provider';
 import { FirebaseClientProvider } from './client-provider';
 import { app, db, auth as firebaseAuth } from './config';
+import { useUser } from './auth/use-user';
+
 
 // This is a barrel file. It's a single file that exports all the other
 // files in this directory. This is useful for keeping imports clean.
@@ -44,4 +44,5 @@ export {
   useAuth,
   useFirestore,
   useMemoFirebase,
+  useUser
 };
