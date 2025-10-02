@@ -12,7 +12,7 @@ const Footer = () => {
       <div className="container mx-auto px-4 md:px-6 py-8">
         <div className="flex flex-col md:flex-row justify-between items-center gap-6">
            <Link href="/" className="flex items-center gap-2">
-            <Icons.logo className="h-6 w-6 text-primary" />
+            <Icons.logo className="h-8 w-8 text-primary" />
             <span className="font-bold text-base text-foreground">Gamboo's Den</span>
           </Link>
 

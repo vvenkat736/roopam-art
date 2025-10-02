@@ -39,13 +39,12 @@ const Header = () => {
     setIsMobileMenuOpen(false);
   };
   
-  // Return null on the server to avoid hydration errors, and only render on the client.
   if (!mounted) {
     return (
        <header className={cn('sticky top-0 z-50 w-full bg-transparent')}>
          <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
             <Link href="/" className="flex items-center gap-2">
-              <Icons.logo className="h-6 w-6 text-primary" />
+              <Icons.logo className="h-8 w-8 text-primary" />
               <span className="font-bold text-lg text-foreground">Gamboo's Den</span>
             </Link>
             <div className="flex items-center gap-2">
@@ -70,7 +69,7 @@ const Header = () => {
     >
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2">
-          <Icons.logo className="h-6 w-6 text-primary" />
+          <Icons.logo className="h-8 w-8 text-primary" />
           <span className="font-bold text-lg text-foreground">Gamboo's Den</span>
         </Link>
 
@@ -100,7 +99,7 @@ const Header = () => {
                 <div className="flex flex-col p-6">
                   <div className="mb-8 flex justify-between items-center">
                      <Link href="/" className="flex items-center gap-2" onClick={handleLinkClick}>
-                        <Icons.logo className="h-6 w-6 text-primary" />
+                        <Icons.logo className="h-8 w-8 text-primary" />
                         <span className="font-bold text-lg text-foreground">Gamboo's Den</span>
                       </Link>
                       <SheetClose asChild>
