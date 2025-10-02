@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -29,7 +28,7 @@ const SkillsSection = ({ isAdmin }: { isAdmin?: boolean }) => {
     }, {} as {[key: string]: Skill[]});
   }, [skills]);
 
-  const categories = Object.keys(skillCategories);
+  const categories = Object.keys(skillCategories).filter(category => category !== 'Artistic');
   const defaultTab = categories.length > 0 ? categories[0] : '';
   
   const handleEdit = (skill: Skill) => {
