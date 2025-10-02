@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect } from 'react';
@@ -14,8 +15,6 @@ export function FirebaseErrorListener() {
 
   useEffect(() => {
     const handlePermissionError = (error: FirestorePermissionError) => {
-      console.error('Firestore Permission Error:', error.message, error.context);
-      
       // In a real app, you might want to log this to a service like Sentry
       // For now, we'll just throw the error in development to see the overlay
       if (process.env.NODE_ENV === 'development') {
