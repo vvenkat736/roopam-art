@@ -1,25 +1,20 @@
 
-"use client";
-
-import { useState, useEffect } from 'react';
+import type { Metadata } from 'next';
 import './globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
-import LoadingScreen from '@/components/loading-screen';
+
+export const metadata: Metadata = {
+  title: "Gambroos den",
+  description: "The professional portfolio of Rangapriya.",
+  icons: [{ rel: 'icon', url: '/favicon.ico' }],
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // Simulate loading time. In a real app, you might wait for data to load.
-    const timer = setTimeout(() => setLoading(false), 1500); 
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -33,12 +28,8 @@ export default function RootLayout({
           defaultTheme="purple"
           themes={['purple', 'dark']}
         >
-          {loading ? <LoadingScreen /> : (
-            <>
-              {children}
-              <Toaster />
-            </>
-          )}
+          {children}
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>
