@@ -6,7 +6,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
 } from "firebase/auth";
-import { doc, setDoc, getDoc } from "firebase/firestore";
+import { doc, setDoc } from "firebase/firestore";
 import { z } from "zod";
 
 const AuthSchema = z.object({
@@ -23,6 +23,7 @@ export async function signup(credentials: AuthInput) {
   const { email, password } = AuthSchema.parse(credentials);
 
   try {
+    // 1. Create the user in Firebase Authentication
     const userCredential = await createUserWithEmailAndPassword(
       auth,
       email,
@@ -30,19 +31,24 @@ export async function signup(credentials: AuthInput) {
     );
     const user = userCredential.user;
 
-    // Explicitly check if the new user's email matches the admin email.
+    // 2. Create the user document in Firestore
+    // This happens immediately after user creation.
+    const userDocRef = doc(db, "users", user.uid);
     const isAdmin = user.email === ADMIN_EMAIL;
-
-    // Create a user document in Firestore with the correct isAdmin status.
-    await setDoc(doc(db, "users", user.uid), {
-      uid: user.uid,
-      email: user.email,
-      displayName: user.email, // Default display name
-      photoURL: "", // Default photo URL
-      isAdmin: isAdmin,
-    });
+    const userData = {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.email,
+        photoURL: "",
+        isAdmin: isAdmin,
+    };
+    
+    // We are not on the client, so we can't use our error emitter here.
+    // We just let the error propagate.
+    await setDoc(userDocRef, userData);
 
     return { uid: user.uid, email: user.email, isAdmin: isAdmin };
+
   } catch (error: any) {
     if (error.code === 'auth/email-already-in-use') {
         throw new Error('This email is already registered. Please log in instead.');
@@ -56,29 +62,14 @@ export async function login(credentials: AuthInput) {
   const { email, password } = AuthSchema.parse(credentials);
 
   try {
+    // The login function's only responsibility is to sign the user in.
+    // Document creation is handled by the signup function.
     const userCredential = await signInWithEmailAndPassword(
       auth,
       email,
       password
     );
     const user = userCredential.user;
-
-    // After login, check if the user document exists in Firestore.
-    const userDocRef = doc(db, "users", user.uid);
-    const userDoc = await getDoc(userDocRef);
-
-    // If the user document doesn't exist, create it.
-    // This handles cases where auth user was created but Firestore doc failed.
-    if (!userDoc.exists()) {
-      const isAdmin = user.email === ADMIN_EMAIL;
-      await setDoc(userDocRef, {
-        uid: user.uid,
-        email: user.email,
-        displayName: user.email,
-        photoURL: "",
-        isAdmin: isAdmin,
-      });
-    }
 
     return { uid: user.uid, email: user.email };
   } catch (error: any) {

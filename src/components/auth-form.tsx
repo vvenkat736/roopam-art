@@ -55,33 +55,44 @@ export function AuthForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsPending(true);
-    const action = isLogin ? login : signup;
-    const successMessage = isLogin ? "Welcome back, Admin!" : "Account created. Please log in.";
-
-    try {
-        await action(values);
-        toast({
-          title: "Success",
-          description: successMessage,
-        });
-
-        if (isLogin) {
+    
+    if (isLogin) {
+        try {
+            await login(values);
+            toast({
+              title: "Success",
+              description: "Welcome back, Admin!",
+            });
             router.push("/");
-            router.refresh(); // Force a refresh to ensure state is updated
-        } else {
-             // After signup, force login view
+            router.refresh();
+        } catch (error: any) {
+            toast({
+                variant: "destructive",
+                title: "Authentication Failed",
+                description: error.message || "An unexpected error occurred.",
+            });
+        } finally {
+            setIsPending(false);
+        }
+    } else {
+        try {
+            await signup(values);
+            toast({
+              title: "Account Created",
+              description: "Your admin account has been created. Please log in to continue.",
+            });
+            // After signup, switch to login view and clear form
             setIsLogin(true);
             form.reset();
+        } catch (error: any) {
+             toast({
+                variant: "destructive",
+                title: "Sign Up Failed",
+                description: error.message || "An unexpected error occurred.",
+            });
+        } finally {
+            setIsPending(false);
         }
-
-    } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Authentication Failed",
-        description: error.message || "An unexpected error occurred.",
-      });
-    } finally {
-      setIsPending(false);
     }
   }
 
