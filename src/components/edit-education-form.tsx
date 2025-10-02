@@ -36,6 +36,8 @@ import {
 import type { Education } from '@/lib/types';
 import { Textarea } from './ui/textarea';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './ui/alert-dialog';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 
 const formSchema = z.object({
@@ -90,55 +92,67 @@ export function EditEducationForm({
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!db) return;
     setIsSubmitting(true);
-
-    try {
-      if (education) {
-        const eduRef = doc(db, 'education', education.id);
-        await updateDoc(eduRef, values);
-        toast({
-          title: 'Education Entry Updated',
-          description: `Changes to "${values.institution}" have been saved.`,
-        });
-      } else {
-        await addDoc(collection(db, 'education'), values);
-        toast({
-          title: 'Education Entry Added',
-          description: `"${values.institution}" has been added.`,
-        });
-      }
-      onOpenChange(false);
-    } catch (error) {
-      console.error('Error saving education entry:', error);
+    
+    const onSaveSuccess = () => {
       toast({
-        variant: 'destructive',
-        title: 'Save Failed',
-        description: 'There was a problem saving the entry. Please try again.',
+        title: education ? 'Education Entry Updated' : 'Education Entry Added',
+        description: `"${values.institution}" has been saved.`,
       });
-    } finally {
+      onOpenChange(false);
       setIsSubmitting(false);
+    };
+
+    if (education) {
+      const eduRef = doc(db, 'education', education.id);
+      updateDoc(eduRef, values)
+        .then(onSaveSuccess)
+        .catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: eduRef.path,
+                operation: 'update',
+                requestResourceData: values,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            setIsSubmitting(false);
+        });
+    } else {
+      const eduCollection = collection(db, 'education');
+      addDoc(eduCollection, values)
+       .then(onSaveSuccess)
+       .catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: eduCollection.path,
+                operation: 'create',
+                requestResourceData: values,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            setIsSubmitting(false);
+       });
     }
   }
 
   async function handleDelete() {
     if (!db || !education) return;
     setIsDeleting(true);
-    try {
-      await deleteDoc(doc(db, 'education', education.id));
-      toast({
-        title: 'Education Entry Deleted',
-        description: `"${education.institution}" has been removed.`,
-      });
-      onOpenChange(false);
-    } catch (error) {
-       console.error("Error deleting education entry:", error);
-       toast({
-        variant: "destructive",
-        title: "Deletion Failed",
-        description: "There was a problem deleting the entry.",
-      });
-    } finally {
-      setIsDeleting(false);
-    }
+
+    const eduRef = doc(db, 'education', education.id);
+    deleteDoc(eduRef)
+        .then(() => {
+            toast({
+                title: 'Education Entry Deleted',
+                description: `"${education.institution}" has been removed.`,
+            });
+            onOpenChange(false);
+            setIsDeleting(false);
+        })
+        .catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: eduRef.path,
+                operation: 'delete',
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            setIsDeleting(false);
+        });
   }
 
   return (

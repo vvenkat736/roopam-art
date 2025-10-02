@@ -36,6 +36,8 @@ import {
 import type { Skill } from '@/lib/types';
 import { Slider } from './ui/slider';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './ui/alert-dialog';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -96,57 +98,67 @@ export function EditSkillForm({
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!db) return;
     setIsSubmitting(true);
-
-    try {
-      if (skill) {
-        // Update existing skill
-        const skillRef = doc(db, 'skills', skill.id);
-        await updateDoc(skillRef, values);
-        toast({
-          title: 'Skill Updated',
-          description: `"${values.name}" has been updated.`,
-        });
-      } else {
-        // Add new skill
-        await addDoc(collection(db, 'skills'), values);
-        toast({
-          title: 'Skill Added',
-          description: `"${values.name}" has been added.`,
-        });
-      }
-      onOpenChange(false);
-    } catch (error) {
-      console.error('Error saving skill:', error);
+    
+    const onSaveSuccess = () => {
       toast({
-        variant: 'destructive',
-        title: 'Save Failed',
-        description: 'There was a problem saving the skill. Please try again.',
+        title: skill ? 'Skill Updated' : 'Skill Added',
+        description: `"${values.name}" has been saved.`,
       });
-    } finally {
+      onOpenChange(false);
       setIsSubmitting(false);
+    };
+
+    if (skill) {
+      const skillRef = doc(db, 'skills', skill.id);
+      updateDoc(skillRef, values)
+        .then(onSaveSuccess)
+        .catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: skillRef.path,
+                operation: 'update',
+                requestResourceData: values,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            setIsSubmitting(false);
+        });
+    } else {
+      const skillsCollection = collection(db, 'skills');
+      addDoc(skillsCollection, values)
+        .then(onSaveSuccess)
+        .catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: skillsCollection.path,
+                operation: 'create',
+                requestResourceData: values,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            setIsSubmitting(false);
+        });
     }
   }
 
   async function handleDelete() {
     if (!db || !skill) return;
     setIsDeleting(true);
-    try {
-      await deleteDoc(doc(db, 'skills', skill.id));
-      toast({
-        title: 'Skill Deleted',
-        description: `"${skill.name}" has been removed.`,
+
+    const skillRef = doc(db, 'skills', skill.id);
+    deleteDoc(skillRef)
+      .then(() => {
+          toast({
+              title: 'Skill Deleted',
+              description: `"${skill.name}" has been removed.`,
+          });
+          onOpenChange(false);
+          setIsDeleting(false);
+      })
+      .catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+              path: skillRef.path,
+              operation: 'delete',
+          });
+          errorEmitter.emit('permission-error', permissionError);
+          setIsDeleting(false);
       });
-      onOpenChange(false);
-    } catch (error) {
-      console.error("Error deleting skill:", error);
-      toast({
-        variant: "destructive",
-        title: "Deletion Failed",
-        description: "There was a problem deleting the skill.",
-      });
-    } finally {
-      setIsDeleting(false);
-    }
   }
 
   return (
