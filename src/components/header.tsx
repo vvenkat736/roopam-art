@@ -14,7 +14,7 @@ import {
   SheetTrigger,
   SheetClose,
 } from '@/components/ui/sheet';
-import { useAuth, useUser } from '@/firebase/provider';
+import { useAuth, useFirebase } from '@/firebase/provider';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -28,7 +28,7 @@ const navLinks = [
 ];
 
 const Header = () => {
-  const { user, loading } = useUser();
+  const { user, loading } = useFirebase();
   const auth = useAuth();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -139,7 +139,7 @@ const Header = () => {
 
         <div className="flex items-center gap-2">
           <ThemeSwitcher />
-          <div className="hidden md:flex">
+          <div className="flex">
             <AuthButton />
           </div>
           <div className="md:hidden">
