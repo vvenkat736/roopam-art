@@ -1,25 +1,31 @@
-
 'use client';
 
 import React, { useState } from 'react';
 import ArtworkCard from '@/components/artwork-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Doodle } from '../doodle';
-import { useEditMode } from '../edit-mode-provider';
-import { Button } from '../ui/button';
-import { PlusCircle } from 'lucide-react';
-import { AddArtworkForm } from '../add-artwork-form';
-import { useCollection } from '@/firebase';
 import { type Artwork } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
-const ArtworkGallerySection = ({ isAdmin }: { isAdmin: boolean }) => {
+// Create mock artworks from placeholder images
+const mockArtworks: Artwork[] = PlaceHolderImages.map((img, index) => ({
+  id: img.id,
+  title: `Artwork ${index + 1}`,
+  description: img.description,
+  price: 1200 + index * 150,
+  status: index % 3 === 0 ? 'Sold' : (index % 3 === 1 ? 'Available' : 'Commissionable'),
+  category: ['Biology', 'Botany', 'Microbiology', 'Educational'][index % 4] as Artwork['category'],
+  imageUrl: img.imageUrl,
+  imageHint: img.imageHint,
+  createdAt: new Date(),
+}));
+
+
+const ArtworkGallerySection = () => {
   const categories = ['All Works', 'Biology', 'Botany', 'Microbiology', 'Educational'];
-  const editModeContext = useEditMode();
-  const [isAddFormOpen, setIsAddFormOpen] = useState(false);
-  const { data: artworks, loading } = useCollection<Artwork>('artworks');
-
-  const isEditing = isAdmin && editModeContext?.isEditing;
+  const [artworks, setArtworks] = useState(mockArtworks);
+  const [loading, setLoading] = useState(false);
 
   const filteredArtworks = (category: string) => {
     if (!artworks) return [];
@@ -44,17 +50,7 @@ const ArtworkGallerySection = ({ isAdmin }: { isAdmin: boolean }) => {
               intricate digital illustrations.
             </p>
           </div>
-           {isEditing && (
-            <div className="pt-4">
-              <Button onClick={() => setIsAddFormOpen(true)}>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add New Artwork
-              </Button>
-            </div>
-          )}
         </div>
-
-        <AddArtworkForm open={isAddFormOpen} onOpenChange={setIsAddFormOpen} />
 
         <div className="mt-12">
           <Tabs defaultValue="All Works" className="w-full">
@@ -78,7 +74,7 @@ const ArtworkGallerySection = ({ isAdmin }: { isAdmin: boolean }) => {
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-8">
                     {filteredArtworks(category).map((artwork) => (
-                      <ArtworkCard key={artwork.id} artwork={artwork} isEditing={isEditing} />
+                      <ArtworkCard key={artwork.id} artwork={artwork} />
                     ))}
                     {filteredArtworks(category).length === 0 && (
                       <p className="col-span-full text-center text-muted-foreground">

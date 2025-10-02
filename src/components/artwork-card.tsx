@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -12,37 +11,12 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { type Artwork } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Button } from './ui/button';
-import { Trash2, Loader2 } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
-import { getStorage, ref, deleteObject } from 'firebase/storage';
-import { doc, deleteDoc } from 'firebase/firestore';
-import { buttonVariants } from './ui/button';
-import { app, db } from '@/firebase/config';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
-
 
 interface ArtworkCardProps {
   artwork: Artwork;
-  isEditing?: boolean;
 }
 
-const ArtworkCard = ({ artwork, isEditing }: ArtworkCardProps) => {
-  const { toast } = useToast();
-  const [isDeleting, setIsDeleting] = useState(false);
+const ArtworkCard = ({ artwork }: ArtworkCardProps) => {
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -63,73 +37,8 @@ const ArtworkCard = ({ artwork, isEditing }: ArtworkCardProps) => {
     }
   };
 
-  const handleDelete = async () => {
-    if (!artwork.id) return;
-    setIsDeleting(true);
-    
-    // Delete from Storage first
-    if (artwork.imageUrl) {
-      try {
-          const storage = getStorage(app);
-          // Create a reference from the full URL
-          const imageRef = ref(storage, artwork.imageUrl);
-          await deleteObject(imageRef);
-      } catch (storageError: any) {
-          // Log storage error but don't block firestore deletion
-          // It's possible the image was already deleted or the URL is wrong
-          console.warn("Could not delete image from storage:", storageError.message);
-      }
-    }
-    
-    // Delete from Firestore
-    const docRef = doc(db, 'artworks', artwork.id);
-    deleteDoc(docRef)
-      .then(() => {
-         toast({
-            title: "Artwork Deleted",
-            description: `"${artwork.title}" has been removed from your gallery.`,
-          });
-      })
-      .catch(async (serverError) => {
-          const permissionError = new FirestorePermissionError({
-              path: docRef.path,
-              operation: 'delete',
-          });
-          errorEmitter.emit('permission-error', permissionError);
-      })
-      .finally(() => {
-        setIsDeleting(false);
-      });
-  };
-
   return (
     <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 relative group/card">
-       {isEditing && (
-        <div className="absolute top-2 right-2 z-10 opacity-0 group-hover/card:opacity-100 transition-opacity">
-           <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="destructive" size="icon" disabled={isDeleting}>
-                 {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This action cannot be undone. This will permanently delete the artwork
-                  "{artwork.title}" and remove its image from storage.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDelete} className={cn(buttonVariants({variant: "destructive"}))} disabled={isDeleting}>
-                   {isDeleting ? 'Deleting...' : 'Yes, delete it'}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-      )}
       <CardHeader className="p-0">
         <div className="relative group aspect-[3/4] overflow-hidden">
           {artwork.imageUrl && (

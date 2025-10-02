@@ -1,4 +1,3 @@
-
 export type ArtworkStatus = 'Available' | 'Sold' | 'Commissionable';
 export type ArtworkCategory = 'Biology' | 'Botany' | 'Microbiology' | 'Educational';
 
@@ -15,11 +14,9 @@ export interface Artwork {
 }
 
 export interface Skill {
-  id: string;
   name: string;
   level: number; // A percentage from 0 to 100
-  category: string;
-  order: number;
+  order?: number;
 }
 
 export interface SkillCategory {
@@ -28,11 +25,10 @@ export interface SkillCategory {
 }
 
 export interface Education {
-  id: string;
   institution: string;
   degree: string;
   description: string;
-  order: number;
+  order?: number;
 }
 
 export type ProfileData = {

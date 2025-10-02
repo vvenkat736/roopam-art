@@ -6,16 +6,13 @@ import { Icons } from '@/components/icons';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Menu, X, LogOut, Edit, Check } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
   SheetClose,
 } from '@/components/ui/sheet';
-import { useUser } from '@/firebase/auth/use-user';
-import { useEditMode } from './edit-mode-provider';
-
 
 const navLinks = [
   { href: '#gallery', label: 'Gallery' },
@@ -24,12 +21,9 @@ const navLinks = [
   { href: '#contact', label: 'Contact' },
 ];
 
-const Header = ({ isAdmin }: { isAdmin: boolean }) => {
+const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { logout } = useUser();
-  const editModeContext = useEditMode();
-
 
   useEffect(() => {
     const handleScroll = () => {
@@ -43,17 +37,6 @@ const Header = ({ isAdmin }: { isAdmin: boolean }) => {
     setIsMobileMenuOpen(false);
   };
   
-  const handleLogout = async () => {
-    await logout();
-    window.location.href = '/';
-  }
-  
-  const handleToggleEditMode = () => {
-    if (editModeContext) {
-      editModeContext.setIsEditing(!editModeContext.isEditing);
-    }
-  };
-
   return (
     <header
       className={cn(
@@ -80,27 +63,6 @@ const Header = ({ isAdmin }: { isAdmin: boolean }) => {
         </nav>
 
         <div className="flex items-center gap-2">
-          {isAdmin && editModeContext && (
-            <Button variant="outline" size="sm" onClick={handleToggleEditMode}>
-              {editModeContext.isEditing ? (
-                <>
-                  <Check className="mr-2 h-4 w-4" />
-                  Done Editing
-                </>
-              ) : (
-                <>
-                  <Edit className="mr-2 h-4 w-4" />
-                  Edit Portfolio
-                </>
-              )}
-            </Button>
-          )}
-          {isAdmin && (
-            <Button variant="outline" size="sm" onClick={handleLogout}>
-              <LogOut className="mr-2 h-4 w-4" />
-              Logout
-            </Button>
-          )}
           <ThemeSwitcher />
           <div className="md:hidden">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
@@ -136,27 +98,6 @@ const Header = ({ isAdmin }: { isAdmin: boolean }) => {
                         </Link>
                       </SheetClose>
                     ))}
-                     {isAdmin && editModeContext && (
-                       <Button variant="outline" onClick={handleToggleEditMode} className="mt-4">
-                          {editModeContext.isEditing ? (
-                            <>
-                              <Check className="mr-2 h-4 w-4" />
-                              Done Editing
-                            </>
-                          ) : (
-                            <>
-                              <Edit className="mr-2 h-4 w-4" />
-                              Edit Portfolio
-                            </>
-                          )}
-                        </Button>
-                    )}
-                    {isAdmin && (
-                       <Button variant="outline" onClick={handleLogout} className="mt-4">
-                          <LogOut className="mr-2 h-4 w-4" />
-                          Logout
-                        </Button>
-                    )}
                   </nav>
                 </div>
               </SheetContent>

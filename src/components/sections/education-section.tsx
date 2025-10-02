@@ -1,35 +1,18 @@
-
 'use client';
 
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { GraduationCap, PlusCircle } from 'lucide-react';
+import { GraduationCap } from 'lucide-react';
 import { Doodle } from '../doodle';
-import { useCollection } from '@/firebase';
-import type { Education } from '@/lib/types';
+import { education as staticEducation } from '@/lib/data';
+import { type Education } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
-import { useEditMode } from '../edit-mode-provider';
-import { Button } from '../ui/button';
-import { EditEducationForm } from '../edit-education-form';
 
 const EducationSection = () => {
-  const { data: education, loading } = useCollection<Education>('education');
-  const editModeContext = useEditMode();
-  const isEditing = editModeContext?.isEditing ?? false;
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [selectedEducation, setSelectedEducation] = useState<Education | null>(null);
+  const [education, setEducation] = useState(staticEducation);
+  const [loading, setLoading] = useState(false);
 
-  const sortedEducation = education?.sort((a, b) => a.order - b.order) || [];
-
-  const handleEdit = (edu: Education) => {
-    setSelectedEducation(edu);
-    setIsFormOpen(true);
-  }
-
-  const handleAdd = () => {
-    setSelectedEducation(null);
-    setIsFormOpen(true);
-  }
+  const sortedEducation = education?.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) || [];
 
   return (
     <section id="education" className="w-full bg-secondary/30 relative">
@@ -45,11 +28,6 @@ const EducationSection = () => {
               shaping my unique creative perspective.
             </p>
           </div>
-           {isEditing && (
-              <Button onClick={handleAdd}>
-                <PlusCircle className="mr-2 h-4 w-4" /> Add Education
-              </Button>
-            )}
         </div>
 
         <div className="relative max-w-3xl mx-auto">
@@ -63,7 +41,7 @@ const EducationSection = () => {
             <>
             <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-border -translate-x-1/2 hidden md:block"></div>
             {sortedEducation.map((edu, index) => (
-              <div key={edu.id} className="relative mb-8 md:mb-12 group">
+              <div key={index} className="relative mb-8 md:mb-12 group">
                 <div className="hidden md:block absolute top-1/2 left-1/2 -translate-y-1/2 -translate-x-1/2">
                   <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-primary-foreground">
                       <GraduationCap className="w-5 h-5"/>
@@ -76,13 +54,6 @@ const EducationSection = () => {
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-muted-foreground">{edu.description}</p>
-                    {isEditing && (
-                      <div className="flex justify-end mt-4">
-                        <Button variant="outline" size="sm" onClick={() => handleEdit(edu)}>
-                          Edit
-                        </Button>
-                      </div>
-                    )}
                   </CardContent>
                 </Card>
               </div>
@@ -91,12 +62,6 @@ const EducationSection = () => {
           )}
         </div>
       </div>
-        <EditEducationForm
-          open={isFormOpen}
-          onOpenChange={setIsFormOpen}
-          education={selectedEducation}
-          existingCount={education?.length || 0}
-        />
     </section>
   );
 };

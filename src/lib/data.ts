@@ -1,4 +1,3 @@
-
 import { type SkillCategory, type Education, type ProfileData } from './types';
 
 export const profile: ProfileData = {
@@ -21,40 +20,47 @@ export const skills: SkillCategory[] = [
   {
     category: 'Artistic',
     skills: [
-      { name: 'Strong artistic skills with understanding of colors and textures', level: 95 },
-      { name: 'Proficient in Procreate software', level: 90 },
-      { name: 'Experienced with watercolor and acrylics', level: 85 },
-      { name: 'Deep understanding of plant and animal anatomy', level: 92 },
+      { name: 'Strong artistic skills with understanding of colors and textures', level: 95, order: 0 },
+      { name: 'Proficient in Procreate software', level: 90, order: 1 },
+      { name: 'Experienced with watercolor and acrylics', level: 85, order: 2 },
+      { name: 'Deep understanding of plant and animal anatomy', level: 92, order: 3 },
     ],
   },
   {
     category: 'Soft Skills',
     skills: [
-      { name: 'Good storyteller with excellent communication skills', level: 95 },
-      { name: 'Strong attention to detail', level: 90 },
-      { name: 'Can-do attitude and openness to ideas', level: 92 },
-      { name: 'Highly efficient and organized with multiple projects', level: 88 },
+      { name: 'Good storyteller with excellent communication skills', level: 95, order: 0 },
+      { name: 'Strong attention to detail', level: 90, order: 1 },
+      { name: 'Can-do attitude and openness to ideas', level: 92, order: 2 },
+      { name: 'Highly efficient and organized with multiple projects', level: 88, order: 3 },
     ],
   },
+   {
+    category: 'Scientific',
+    skills: [
+        { name: 'Biotechnology', level: 90, order: 0 },
+        { name: 'Bioinformatics', level: 85, order: 1 },
+    ]
+   }
 ];
 
 export const education: Education[] = [
     {
         institution: 'Bishop Heber College',
         degree: 'Master of Science in Biotechnology',
-        period: '',
-        description: ''
+        description: '',
+        order: 0,
     },
     {
         institution: 'Bishop Heber College',
         degree: 'Postgraduate Diploma in Bioinformatics',
-        period: '',
-        description: ''
+        description: '',
+        order: 1,
     },
     {
         institution: 'Distance Program',
         degree: 'Scientific Illustration',
-        period: 'Currently Pursuing',
-        description: ''
+        description: 'Currently Pursuing',
+        order: 2,
     }
 ];

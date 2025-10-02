@@ -1,7 +1,6 @@
 'use client';
 
 import React, { createContext, useContext } from 'react';
-import { useDoc } from '@/firebase';
 import type { ProfileData } from '@/lib/types';
 import { profile as initialProfile } from '@/lib/data';
 
@@ -13,8 +12,9 @@ interface ProfileContextType {
 const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
-  const { data, loading } = useDoc<ProfileData>('site/profile');
-  const profile = data || initialProfile;
+  // We now use the static profile data directly.
+  const profile = initialProfile;
+  const loading = false;
 
   return (
     <ProfileContext.Provider value={{ profile, loading }}>
