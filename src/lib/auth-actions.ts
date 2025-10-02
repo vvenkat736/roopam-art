@@ -15,6 +15,7 @@ const AuthSchema = z.object({
 
 type AuthInput = z.infer<typeof AuthSchema>;
 
+// This is the designated admin email address.
 const ADMIN_EMAIL = "rangapriya@gambroosden.com";
 
 export async function signup(credentials: AuthInput) {
@@ -27,16 +28,17 @@ export async function signup(credentials: AuthInput) {
       password
     );
     const user = userCredential.user;
-    
+
+    // Explicitly check if the new user's email matches the admin email.
     const isAdmin = user.email === ADMIN_EMAIL;
 
-    // Create a user document in Firestore
+    // Create a user document in Firestore with the correct isAdmin status.
     await setDoc(doc(db, "users", user.uid), {
       uid: user.uid,
       email: user.email,
       displayName: user.email, // Default display name
       photoURL: "", // Default photo URL
-      isAdmin: isAdmin, 
+      isAdmin: isAdmin,
     });
 
     return { uid: user.uid, email: user.email, isAdmin: isAdmin };
