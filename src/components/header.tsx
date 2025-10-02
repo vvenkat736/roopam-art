@@ -28,7 +28,6 @@ const Header = () => {
 
   useEffect(() => {
     setMounted(true);
-
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
     };
