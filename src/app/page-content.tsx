@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -16,46 +15,38 @@ import { Icons } from '@/components/icons';
 import { User, LogIn } from 'lucide-react';
 import { useFirebase } from '@/firebase';
 
+function MainContent() {
+  return (
+    <div className="flex flex-col min-h-[100dvh] bg-background animate-fade-in">
+      <Header />
+      <main className="flex-1">
+        <HeroSection />
+        <ArtworkGallerySection />
+        <SkillsSection />
+        <EducationSection />
+        <ContactSection />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 export default function PageContent() {
   const router = useRouter();
   const { user, loading: userLoading } = useFirebase();
   const [isGuest, setIsGuest] = React.useState(false);
 
+
   if (userLoading) {
     return <LoadingScreen />;
   }
 
-  // If a user is logged in, show the main content directly.
   if (user) {
-    return (
-      <div className="flex flex-col min-h-[100dvh] bg-background animate-fade-in">
-        <Header />
-        <main className="flex-1">
-          <HeroSection />
-          <ArtworkGallerySection />
-          <SkillsSection />
-          <EducationSection />
-          <ContactSection />
-        </main>
-        <Footer />
-      </div>
-    );
+    return <MainContent />;
   }
   
   if (isGuest) {
-     return (
-      <div className="flex flex-col min-h-[100dvh] bg-background animate-fade-in">
-        <Header />
-        <main className="flex-1">
-          <HeroSection />
-          <ArtworkGallerySection />
-          <SkillsSection />
-          <EducationSection />
-          <ContactSection />
-        </main>
-        <Footer />
-      </div>
-    );
+     return <MainContent />;
   }
 
 
