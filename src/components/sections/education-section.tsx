@@ -32,7 +32,6 @@ const EducationSection = () => {
                 <CardHeader>
                   <CardTitle>{edu.institution}</CardTitle>
                   <CardDescription>{edu.degree}</CardDescription>
-                  <p className="text-sm font-medium text-primary pt-1">{edu.period}</p>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">{edu.description}</p>

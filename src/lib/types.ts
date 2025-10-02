@@ -1,4 +1,5 @@
 export type ArtworkStatus = 'Available' | 'Sold' | 'Commissionable';
+export type ArtworkCategory = 'Biology' | 'Botany' | 'Microbiology' | 'Educational';
 
 export interface Artwork {
   id: string;
@@ -7,6 +8,7 @@ export interface Artwork {
   price: number;
   status: ArtworkStatus;
   imageId: string;
+  category: ArtworkCategory;
 }
 
 export interface Skill {

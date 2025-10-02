@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Mail, Twitter, Instagram, Linkedin } from 'lucide-react';
+import { Mail, Twitter, Instagram, Linkedin, Download } from 'lucide-react';
 import { profile } from '@/lib/data';
 
 const HeroSection = () => {
@@ -23,11 +23,18 @@ const HeroSection = () => {
                 {profile.bio}
               </p>
             </div>
-            <div className="flex flex-col gap-4 min-[400px]:flex-row">
+            <div className="flex flex-col gap-4 min-[400px]:flex-row items-center">
               <Link href="#gallery">
                 <Button size="lg" className="w-full min-[400px]:w-auto">View Artwork</Button>
               </Link>
-              <div className="flex items-center justify-center gap-4">
+              <a href="/resume.pdf" download="Rangapriya-Aravamudhan-Resume.pdf">
+                <Button size="lg" variant="outline" className="w-full min-[400px]:w-auto">
+                    <Download className="mr-2 h-4 w-4" />
+                    Download Resume
+                </Button>
+              </a>
+            </div>
+             <div className="flex items-center justify-start gap-2 pt-4">
                  <a
                     href={profile.contact.social.twitter}
                     target="_blank"
@@ -63,7 +70,6 @@ const HeroSection = () => {
                      <Button variant="ghost" size="icon"><Mail className="h-6 w-6" /></Button>
                 </a>
               </div>
-            </div>
           </div>
           <div className="relative hidden xl:block">
             <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-full blur-3xl opacity-20"></div>

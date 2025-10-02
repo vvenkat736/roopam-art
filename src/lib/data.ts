@@ -25,6 +25,7 @@ export const artworks: Artwork[] = [
     price: 1200,
     status: 'Available',
     imageId: 'artwork_1',
+    category: 'Biology'
   },
   {
     id: '2',
@@ -34,6 +35,7 @@ export const artworks: Artwork[] = [
     price: 850,
     status: 'Available',
     imageId: 'artwork_2',
+    category: 'Botany'
   },
   {
     id: '3',
@@ -43,6 +45,7 @@ export const artworks: Artwork[] = [
     price: 2500,
     status: 'Sold',
     imageId: 'artwork_3',
+    category: 'Educational'
   },
   {
     id: '4',
@@ -52,6 +55,7 @@ export const artworks: Artwork[] = [
     price: 600,
     status: 'Commissionable',
     imageId: 'artwork_4',
+    category: 'Biology'
   },
   {
     id: '5',
@@ -61,6 +65,7 @@ export const artworks: Artwork[] = [
     price: 750,
     status: 'Available',
     imageId: 'artwork_5',
+    category: 'Educational'
   },
   {
     id: '6',
@@ -70,6 +75,7 @@ export const artworks: Artwork[] = [
     price: 1800,
     status: 'Sold',
     imageId: 'artwork_6',
+    category: 'Microbiology'
   },
 ];
 
@@ -98,13 +104,13 @@ export const education: Education[] = [
     {
         institution: 'Bishop Heber College',
         degree: 'Master of Science in Biotechnology',
-        period: '2019 - 2021',
+        period: '',
         description: ''
     },
     {
         institution: 'Bishop Heber College',
         degree: 'Postgraduate Diploma in Bioinformatics',
-        period: '2020 - 2021',
+        period: '',
         description: ''
     },
     {

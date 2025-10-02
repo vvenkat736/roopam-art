@@ -1,8 +1,18 @@
 import React from 'react';
 import { artworks } from '@/lib/data';
 import ArtworkCard from '@/components/artwork-card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const ArtworkGallerySection = () => {
+  const categories = ['All Works', 'Biology', 'Botany', 'Microbiology', 'Educational'];
+  
+  const filteredArtworks = (category: string) => {
+    if (category === 'All Works') {
+      return artworks;
+    }
+    return artworks.filter(artwork => artwork.category === category);
+  }
+
   return (
     <section id="gallery" className="w-full bg-secondary/30">
       <div className="container mx-auto px-4 md:px-6">
@@ -17,10 +27,28 @@ const ArtworkGallerySection = () => {
             </p>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-          {artworks.map((artwork) => (
-            <ArtworkCard key={artwork.id} artwork={artwork} />
-          ))}
+        <div className="mt-12">
+          <Tabs defaultValue="All Works" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5">
+              {categories.map((category) => (
+                <TabsTrigger key={category} value={category}>{category}</TabsTrigger>
+              ))}
+            </TabsList>
+            {categories.map((category) => (
+              <TabsContent key={category} value={category}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mt-8">
+                  {filteredArtworks(category).map((artwork) => (
+                    <ArtworkCard key={artwork.id} artwork={artwork} />
+                  ))}
+                  {filteredArtworks(category).length === 0 && (
+                    <p className="col-span-full text-center text-muted-foreground">
+                      No artworks in this category yet.
+                    </p>
+                  )}
+                </div>
+              </TabsContent>
+            ))}
+          </Tabs>
         </div>
       </div>
     </section>
