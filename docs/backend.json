@@ -85,10 +85,58 @@
         }
       },
       "required": ["title", "description", "price", "status", "category", "imageUrl", "createdAt"]
+    },
+    "skill": {
+      "title": "Skill",
+      "description": "Represents a single skill.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the skill."
+        },
+        "level": {
+          "type": "number",
+          "description": "The proficiency level of the skill (0-100)."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category the skill belongs to."
+        },
+        "order": {
+           "type": "number",
+           "description": "The display order of the skill within its category."
+        }
+      },
+       "required": ["name", "level", "category", "order"]
+    },
+    "education": {
+      "title": "Education",
+      "description": "Represents a single educational entry.",
+      "type": "object",
+      "properties": {
+        "institution": {
+          "type": "string",
+          "description": "The name of the institution."
+        },
+        "degree": {
+          "type": "string",
+          "description": "The degree or certification obtained."
+        },
+        "description": {
+          "type": "string",
+          "description": "A short description."
+        },
+        "order": {
+           "type": "number",
+           "description": "The display order of the education entry."
+        }
+      },
+      "required": ["institution", "degree", "description", "order"]
     }
   },
   "auth": {
-    "providers": []
+    "providers": ["password"]
   },
   "firestore": {
     "/site/profile": {
@@ -102,6 +150,18 @@
         "$ref": "#/entities/artwork"
       },
       "description": "Collection of all artworks in the gallery."
+    },
+    "/skills": {
+      "schema": {
+        "$ref": "#/entities/skill"
+      },
+      "description": "Collection of all skills."
+    },
+    "/education": {
+      "schema": {
+        "$ref": "#/entities/education"
+      },
+      "description": "Collection of all education entries."
     }
   }
 }

@@ -1,0 +1,240 @@
+
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, Trash2 } from 'lucide-react';
+import { useFirestore } from '@/firebase';
+import {
+  collection,
+  addDoc,
+  updateDoc,
+  doc,
+  deleteDoc,
+} from 'firebase/firestore';
+import type { Skill } from '@/lib/types';
+import { Slider } from './ui/slider';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './ui/alert-dialog';
+
+const formSchema = z.object({
+  name: z.string().min(2, 'Name must be at least 2 characters.'),
+  level: z.number().min(0).max(100),
+  category: z.string(),
+  order: z.number(),
+});
+
+type EditSkillFormProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  skill: Skill | null;
+  category?: string;
+  existingSkills: Skill[];
+};
+
+export function EditSkillForm({
+  open,
+  onOpenChange,
+  skill,
+  category,
+  existingSkills
+}: EditSkillFormProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const { toast } = useToast();
+  const db = useFirestore();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+  });
+  
+  useEffect(() => {
+    if (open) {
+      if (skill) {
+        form.reset({
+          name: skill.name,
+          level: skill.level,
+          category: skill.category,
+          order: skill.order
+        });
+      } else {
+        const skillsInCategory = existingSkills.filter(s => s.category === category);
+        const maxOrder = skillsInCategory.length > 0 ? Math.max(...skillsInCategory.map(s => s.order)) : -1;
+        form.reset({
+          name: '',
+          level: 50,
+          category: category || '',
+          order: maxOrder + 1,
+        });
+      }
+    }
+  }, [open, skill, category, form, existingSkills]);
+
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!db) return;
+    setIsSubmitting(true);
+
+    try {
+      if (skill) {
+        // Update existing skill
+        const skillRef = doc(db, 'skills', skill.id);
+        await updateDoc(skillRef, values);
+        toast({
+          title: 'Skill Updated',
+          description: `"${values.name}" has been updated.`,
+        });
+      } else {
+        // Add new skill
+        await addDoc(collection(db, 'skills'), values);
+        toast({
+          title: 'Skill Added',
+          description: `"${values.name}" has been added.`,
+        });
+      }
+      onOpenChange(false);
+    } catch (error) {
+      console.error('Error saving skill:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Save Failed',
+        description: 'There was a problem saving the skill. Please try again.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!db || !skill) return;
+    setIsDeleting(true);
+    try {
+      await deleteDoc(doc(db, 'skills', skill.id));
+      toast({
+        title: 'Skill Deleted',
+        description: `"${skill.name}" has been removed.`,
+      });
+      onOpenChange(false);
+    } catch (error) {
+      console.error("Error deleting skill:", error);
+      toast({
+        variant: "destructive",
+        title: "Deletion Failed",
+        description: "There was a problem deleting the skill.",
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{skill ? 'Edit Skill' : 'Add New Skill'}</DialogTitle>
+          <DialogDescription>
+            {skill
+              ? `Update the details for "${skill.name}".`
+              : `Add a new skill to the "${category}" category.`}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="py-4">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Skill Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. Procreate" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="level"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Proficiency Level ({field.value}%)</FormLabel>
+                    <FormControl>
+                        <Slider
+                            value={[field.value]}
+                            onValueChange={(values) => field.onChange(values[0])}
+                            max={100}
+                            step={1}
+                        />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter className="flex-row justify-between items-center">
+                 {skill && (
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button type="button" variant="destructive" disabled={isDeleting}>
+                        {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+                        Delete
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone. This will permanently delete the skill "{skill.name}".
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )}
+                <div className="flex gap-2">
+                    <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                        Cancel
+                    </Button>
+                    <Button type="submit" disabled={isSubmitting}>
+                        {isSubmitting ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Saving...
+                        </>
+                        ) : (
+                        'Save'
+                        )}
+                    </Button>
+                </div>
+              </DialogFooter>
+            </form>
+          </Form>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

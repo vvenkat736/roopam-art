@@ -11,11 +11,15 @@ export interface Artwork {
   category: ArtworkCategory;
   imageUrl: string;
   imageHint?: string;
+  createdAt: any;
 }
 
 export interface Skill {
+  id: string;
   name: string;
   level: number; // A percentage from 0 to 100
+  category: string;
+  order: number;
 }
 
 export interface SkillCategory {
@@ -24,10 +28,11 @@ export interface SkillCategory {
 }
 
 export interface Education {
+  id: string;
   institution: string;
   degree: string;
-  period: string;
   description: string;
+  order: number;
 }
 
 export type ProfileData = {
