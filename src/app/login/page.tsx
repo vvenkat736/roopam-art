@@ -1,5 +1,5 @@
 
-import { AuthFormClient } from "@/components/auth-form-client";
+import { AuthForm } from "@/components/auth-form";
 import { Icons } from "@/components/icons";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
 import Link from "next/link";
@@ -15,7 +15,7 @@ export default function LoginPage() {
               <span className="text-2xl font-bold">Gambroos den</span>
             </Link>
           </div>
-          <AuthFormClient />
+          <AuthForm />
         </div>
       </div>
     </FirebaseClientProvider>

@@ -119,10 +119,10 @@ export function AuthForm() {
       await login(values);
       toast({
         title: "Success",
-        description: "Welcome back, Admin!",
+        description: "Welcome back!",
       });
       router.push("/");
-      router.refresh();
+      router.refresh(); // This is crucial to refresh the server state
     } catch (error: any) {
       toast({
         variant: "destructive",

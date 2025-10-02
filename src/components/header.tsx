@@ -33,10 +33,8 @@ const Header = () => {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
+  
   useEffect(() => {
-    setMounted(true);
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
     };
@@ -90,26 +88,6 @@ const Header = () => {
     );
   };
 
-  if (!mounted) {
-    return (
-       <header className={cn('sticky top-0 z-50 w-full bg-transparent')}>
-         <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
-            <Link href="/" className="flex items-center gap-2">
-              <Icons.logo className="h-8 w-8 text-primary" />
-              <span className="font-bold text-lg text-foreground">Gambroos den</span>
-            </Link>
-            <div className="flex items-center gap-2">
-              <ThemeSwitcher />
-              <div className="md:hidden">
-                 <Button variant="ghost" size="icon">
-                  <Menu className="h-6 w-6" />
-                </Button>
-              </div>
-            </div>
-         </div>
-       </header>
-    );
-  }
 
   return (
     <header

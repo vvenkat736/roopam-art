@@ -1,15 +1,11 @@
 
 'use client';
 
-import { useEffect, useState } from "react";
+// This component is deprecated and no longer needed.
+// The AuthForm can now be used directly.
+// We are keeping the file to avoid breaking imports, but it will be removed in a future cleanup.
 import { AuthForm } from "./auth-form";
 
 export function AuthFormClient() {
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  return isClient ? <AuthForm /> : null;
+  return <AuthForm />;
 }

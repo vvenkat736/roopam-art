@@ -95,9 +95,6 @@ export function useFirestore() {
 
 export function useUser() {
   const context = useFirebase();
-  if (context === undefined) {
-    return null;
-  }
   return context.user;
 }
 
