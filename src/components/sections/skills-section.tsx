@@ -21,7 +21,7 @@ const SkillsSection = () => {
         </div>
 
         <Tabs defaultValue={skills[0].category} className="w-full max-w-4xl mx-auto">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className={`grid w-full grid-cols-${skills.length}`}>
             {skills.map((category) => (
               <TabsTrigger key={category.category} value={category.category}>
                 {category.category}
@@ -35,7 +35,7 @@ const SkillsSection = () => {
                   {category.skills.map((skill) => (
                     <div key={skill.name} className="space-y-2">
                       <div className="flex justify-between items-center">
-                        <h3 className="font-medium text-foreground">{skill.name}</h3>
+                        <h3 className="font-medium text-foreground text-left">{skill.name}</h3>
                         <span className="text-sm font-medium text-primary">{skill.level}%</span>
                       </div>
                       <Progress value={skill.level} aria-label={`${skill.name} proficiency`} />

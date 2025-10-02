@@ -1,15 +1,15 @@
 import { type Artwork, type SkillCategory, type Education } from './types';
 
 export const profile = {
-  name: 'Rangapriya',
-  title: 'Multi-Disciplinary Artist & Scientist',
-  bio: "Rangapriya is a visionary artist and scientist whose work explores the intricate connections between the natural world and human consciousness. With a background in both fine arts and computational biology, their creations are a unique fusion of organic forms and digital precision. This portfolio, Gamboo's Den, is a curated space showcasing a journey through diverse mediums and concepts.",
+  name: 'Rangapriya Aravamudhan',
+  title: 'Scientific Illustrator & Art Designer',
+  bio: "A scientific illustrator and art designer with a strong background in natural science and biotechnology, passionate about teaching and explaining science through visual arts. Skilled at translating complex scientific concepts into visuals that are accessible to those with little science background.",
   contact: {
-    email: 'rangapriya@example.com',
+    email: 'gambroo@gmail.com',
     social: {
       twitter: 'https://twitter.com/rangapriya',
       instagram: 'https://instagram.com/rangapriya',
-      linkedin: 'https://linkedin.com/in/rangapriya',
+      linkedin: 'https://www.linkedin.com/in/rangapriya-aravamudhan-56873531/',
     },
   },
   artistAvailability: "Currently available for 1-2 new commissions per month, depending on complexity. Priority is given to projects that align with themes of nature, technology, and surrealism.",
@@ -77,44 +77,40 @@ export const skills: SkillCategory[] = [
   {
     category: 'Artistic',
     skills: [
-      { name: 'Oil Painting', level: 95 },
-      { name: 'Digital Illustration (Procreate)', level: 90 },
-      { name: '3D Modeling (Blender)', level: 80 },
-      { name: 'Concept Art', level: 88 },
-      { name: 'Character Design', level: 92 },
-    ],
-  },
-  {
-    category: 'Scientific',
-    skills: [
-      { name: 'Computational Biology', level: 85 },
-      { name: 'Data Visualization', level: 90 },
-      { name: 'Python (for scientific computing)', level: 75 },
-      { name: 'Bioinformatics', level: 70 },
+      { name: 'Strong artistic skills with understanding of colors and textures', level: 95 },
+      { name: 'Proficient in Procreate software', level: 90 },
+      { name: 'Experienced with watercolor and acrylics', level: 85 },
+      { name: 'Deep understanding of plant and animal anatomy', level: 92 },
     ],
   },
   {
     category: 'Soft Skills',
     skills: [
-      { name: 'Creative Problem Solving', level: 95 },
-      { name: 'Project Management', level: 85 },
-      { name: 'Client Collaboration', level: 90 },
-      { name: 'Interdisciplinary Communication', level: 95 },
+      { name: 'Good storyteller with excellent communication skills', level: 95 },
+      { name: 'Strong attention to detail', level: 90 },
+      { name: 'Can-do attitude and openness to ideas', level: 92 },
+      { name: 'Highly efficient and organized with multiple projects', level: 88 },
     ],
   },
 ];
 
 export const education: Education[] = [
     {
-        institution: 'Rhode Island School of Design (RISD)',
-        degree: 'Master of Fine Arts (MFA), Digital + Media',
-        period: '2018 - 2020',
-        description: 'Focused on the intersection of art, technology, and science. Thesis project involved creating a bio-interactive art installation.'
+        institution: 'Bishop Heber College',
+        degree: 'Master of Science in Biotechnology',
+        period: '2019 - 2021',
+        description: ''
     },
     {
-        institution: 'University of California, Berkeley',
-        degree: 'Bachelor of Science (B.S.), Molecular & Cell Biology',
-        period: '2014 - 2018',
-        description: 'Emphasis on developmental biology. Minor in Fine Arts, where I cultivated my passion for scientific illustration.'
+        institution: 'Bishop Heber College',
+        degree: 'Postgraduate Diploma in Bioinformatics',
+        period: '2020 - 2021',
+        description: ''
+    },
+    {
+        institution: 'Distance Program',
+        degree: 'Scientific Illustration',
+        period: 'Currently Pursuing',
+        description: ''
     }
 ];
