@@ -1,14 +1,12 @@
+
 'use client';
 import {
   createContext,
   useContext,
-  useEffect,
-  useState,
   useMemo,
 } from 'react';
 import type { FirebaseApp } from 'firebase/app';
-import type { Auth, User } from 'firebase/auth';
-import { onAuthStateChanged } from 'firebase/auth';
+import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 import { FirebaseErrorListener } from '@/components/firebase-error-listener';
 
@@ -16,9 +14,6 @@ interface FirebaseContextValue {
   app: FirebaseApp | null;
   auth: Auth | null;
   db: Firestore | null;
-  user: User | null;
-  claims: Record<string, any> | null;
-  loading: boolean;
 }
 
 const FirebaseContext = createContext<FirebaseContextValue | undefined>(
@@ -36,35 +31,10 @@ export function FirebaseProvider({
   auth: Auth;
   db: Firestore;
 }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [claims, setClaims] = useState<Record<string, any> | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!auth) {
-        setLoading(false);
-        return;
-    };
-
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setLoading(true);
-      if (user) {
-        const idTokenResult = await user.getIdTokenResult();
-        setUser(user);
-        setClaims(idTokenResult.claims);
-      } else {
-        setUser(null);
-        setClaims(null);
-      }
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, [auth]);
 
   const value = useMemo(
-    () => ({ app, auth, db, user, claims, loading }),
-    [app, auth, db, user, claims, loading]
+    () => ({ app, auth, db }),
+    [app, auth, db]
   );
 
   return (
@@ -91,16 +61,6 @@ export function useAuth() {
 export function useFirestore() {
   const context = useFirebase();
   return context.db;
-}
-
-export function useUser() {
-  const context = useFirebase();
-  return context.user;
-}
-
-export function useClaims() {
-  const context = useFirebase();
-  return context.claims;
 }
 
 export function useMemoFirebase<T>(

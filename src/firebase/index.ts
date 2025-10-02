@@ -1,3 +1,4 @@
+
 'use client';
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
@@ -5,13 +6,11 @@ import { getFirestore } from 'firebase/firestore';
 
 import { useCollection } from './firestore/use-collection';
 import { useDoc } from './firestore/use-doc';
-import { useUser } from './auth/use-user';
 import {
   FirebaseProvider,
   useAuth,
   useFirestore,
   useFirebase,
-  useClaims,
   useMemoFirebase,
 } from './provider';
 import { FirebaseClientProvider } from './client-provider';
@@ -35,10 +34,8 @@ export {
   FirebaseClientProvider,
   useCollection,
   useDoc,
-  useUser,
   useFirebase,
   useAuth,
   useFirestore,
-  useClaims,
   useMemoFirebase,
 };

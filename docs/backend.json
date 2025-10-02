@@ -1,35 +1,6 @@
+
 {
   "entities": {
-    "user": {
-      "title": "User",
-      "description": "A user of the application.",
-      "type": "object",
-      "properties": {
-        "uid": {
-          "type": "string",
-          "description": "The user's unique ID."
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "description": "The user's email address."
-        },
-        "displayName": {
-          "type": "string",
-          "description": "The user's display name."
-        },
-        "photoURL": {
-          "type": "string",
-          "format": "uri",
-          "description": "The URL of the user's profile photo."
-        },
-        "isAdmin": {
-          "type": "boolean",
-          "description": "Whether the user is an administrator."
-        }
-      },
-      "required": ["uid", "email"]
-    },
     "profile": {
       "title": "Profile",
       "description": "Public profile information for the portfolio.",
@@ -73,15 +44,9 @@
     }
   },
   "auth": {
-    "providers": ["email"]
+    "providers": []
   },
   "firestore": {
-    "/users/{userId}": {
-      "schema": {
-        "$ref": "#/entities/user"
-      },
-      "description": "Stores user profile information."
-    },
     "/site/profile": {
       "schema": {
         "$ref": "#/entities/profile"
