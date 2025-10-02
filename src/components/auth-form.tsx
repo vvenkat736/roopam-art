@@ -26,7 +26,7 @@ import {
   CardHeader,
   CardTitle,
 } from "./ui/card";
-import { useFirestore } from "@/firebase/provider";
+import { useAuth, useFirestore } from "@/firebase/provider";
 import { doc, setDoc } from "firebase/firestore";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
@@ -50,6 +50,7 @@ export function AuthForm() {
   const router = useRouter();
   const { toast } = useToast();
   const db = useFirestore();
+  const auth = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -62,8 +63,8 @@ export function AuthForm() {
   async function handleSignup(values: z.infer<typeof formSchema>) {
     setIsPending(true);
     try {
-      if (!db) {
-        throw new Error("Firestore is not initialized.");
+      if (!db || !auth) {
+        throw new Error("Firebase is not initialized.");
       }
 
       // 1. Create the user in Firebase Auth via Server Action
