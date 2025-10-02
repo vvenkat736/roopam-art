@@ -9,7 +9,7 @@ import Header from '@/components/header';
 import Footer from '@/components/footer';
 
 export const metadata: Metadata = {
-  title: "Gamboo's Den",
+  title: "Gambroos den",
   description: "The professional portfolio of Rangapriya.",
   icons: [{ rel: 'icon', url: '/favicon.ico' }],
 };
