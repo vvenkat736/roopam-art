@@ -23,10 +23,16 @@ const SkillsSection = () => {
     open: boolean;
     skill: Skill | null;
     category?: string;
+    isNewCategory?: boolean;
   }>({ open: false, skill: null });
-  
+
   const skillCategories = useMemo(() => {
-    if (!skills) return {};
+    const predefinedCategories = ['Artistic', 'Soft Skills', 'Scientific'];
+    const initialCategories: { [key: string]: Skill[] } = {};
+    predefinedCategories.forEach(cat => initialCategories[cat] = []);
+
+    if (!skills) return initialCategories;
+
     return skills.reduce((acc, skill) => {
       if (!acc[skill.category]) {
         acc[skill.category] = [];
@@ -34,18 +40,20 @@ const SkillsSection = () => {
       acc[skill.category].push(skill);
       acc[skill.category].sort((a,b) => a.order - b.order);
       return acc;
-    }, {} as { [key: string]: Skill[] });
+    }, initialCategories);
   }, [skills]);
 
   const categories = Object.keys(skillCategories);
 
-  const handleAddNew = (category: string) => {
-    setFormState({ open: true, skill: null, category });
+  const handleAddNew = (category?: string) => {
+    setFormState({ open: true, skill: null, category, isNewCategory: !category });
   }
 
   const handleEdit = (skill: Skill) => {
     setFormState({ open: true, skill });
   }
+  
+  const defaultTab = categories.length > 0 ? categories[0] : '';
 
   return (
     <section id="skills" className="w-full bg-background relative">
@@ -61,6 +69,12 @@ const SkillsSection = () => {
               unique multi-disciplinary approach.
             </p>
           </div>
+           {isEditing && (
+              <Button onClick={() => handleAddNew()}>
+                  <PlusCircle className="mr-2 h-4 w-4"/>
+                  Add New Skill
+              </Button>
+           )}
         </div>
 
         {loading ? (
@@ -69,7 +83,7 @@ const SkillsSection = () => {
               <Skeleton className="h-48 w-full" />
            </div>
         ) : (
-          <Tabs defaultValue={categories[0]} className="w-full max-w-4xl mx-auto">
+          <Tabs defaultValue={defaultTab} className="w-full max-w-4xl mx-auto">
             <TabsList className={`grid w-full grid-cols-${categories.length > 0 ? categories.length : 1}`}>
               {categories.map((category) => (
                 <TabsTrigger key={category} value={category}>
@@ -81,28 +95,32 @@ const SkillsSection = () => {
               <TabsContent key={category} value={category}>
                 <Card>
                   <CardContent className="p-6 space-y-6">
-                    {skillCategories[category]?.map((skill) => (
-                      <div key={skill.id} className="space-y-2 group">
-                        <div className="flex justify-between items-center">
-                          <h3 className="font-medium text-foreground text-left">{skill.name}</h3>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-primary">{skill.level}%</span>
-                            {isEditing && (
-                              <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100" onClick={() => handleEdit(skill)}>
-                                <Edit className="h-4 w-4" />
-                                <span className="sr-only">Edit Skill</span>
-                              </Button>
-                            )}
+                    {skillCategories[category]?.length > 0 ? (
+                      skillCategories[category].map((skill) => (
+                        <div key={skill.id} className="space-y-2 group">
+                          <div className="flex justify-between items-center">
+                            <h3 className="font-medium text-foreground text-left">{skill.name}</h3>
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-medium text-primary">{skill.level}%</span>
+                              {isEditing && (
+                                <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100" onClick={() => handleEdit(skill)}>
+                                  <Edit className="h-4 w-4" />
+                                  <span className="sr-only">Edit Skill</span>
+                                </Button>
+                              )}
+                            </div>
                           </div>
+                          <Progress value={skill.level} aria-label={`${skill.name} proficiency`} />
                         </div>
-                        <Progress value={skill.level} aria-label={`${skill.name} proficiency`} />
-                      </div>
-                    ))}
+                      ))
+                    ) : (
+                       <p className="text-muted-foreground text-center">No skills in this category yet.</p>
+                    )}
                      {isEditing && (
                         <div className="flex justify-center pt-4">
                             <Button variant="outline" size="sm" onClick={() => handleAddNew(category)}>
                                 <PlusCircle className="mr-2 h-4 w-4"/>
-                                Add New Skill to {category}
+                                Add Skill to {category}
                             </Button>
                         </div>
                      )}
@@ -120,6 +138,7 @@ const SkillsSection = () => {
           skill={formState.skill}
           category={formState.category}
           existingSkills={skills || []}
+          isNewCategory={formState.isNewCategory}
         />
       )}
     </section>

@@ -40,7 +40,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   level: z.number().min(0).max(100),
-  category: z.string(),
+  category: z.string().min(1, 'Category is required.'),
   order: z.number(),
 });
 
@@ -50,6 +50,7 @@ type EditSkillFormProps = {
   skill: Skill | null;
   category?: string;
   existingSkills: Skill[];
+  isNewCategory?: boolean;
 };
 
 export function EditSkillForm({
@@ -57,7 +58,8 @@ export function EditSkillForm({
   onOpenChange,
   skill,
   category,
-  existingSkills
+  existingSkills,
+  isNewCategory = false,
 }: EditSkillFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -155,7 +157,7 @@ export function EditSkillForm({
           <DialogDescription>
             {skill
               ? `Update the details for "${skill.name}".`
-              : `Add a new skill to the "${category}" category.`}
+              : `Add a new skill.`}
           </DialogDescription>
         </DialogHeader>
         <div className="py-4">
@@ -174,6 +176,21 @@ export function EditSkillForm({
                   </FormItem>
                 )}
               />
+               {(isNewCategory || skill) && (
+                 <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Category</FormLabel>
+                        <FormControl>
+                        <Input placeholder="e.g. Artistic" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+              )}
               <FormField
                 control={form.control}
                 name="level"
@@ -215,7 +232,7 @@ export function EditSkillForm({
                     </AlertDialogContent>
                   </AlertDialog>
                 )}
-                <div className="flex gap-2">
+                <div className="flex gap-2 ml-auto">
                     <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                         Cancel
                     </Button>
