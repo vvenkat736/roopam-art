@@ -1,87 +1,76 @@
 /**
- * @fileoverview Firestore Security Rules for the application.
+ * @file Firebase Security Rules for the application.
  *
  * Core Philosophy:
- * This ruleset prioritizes a secure-by-default posture, focusing on preventing unauthorized data access and modification.
- * It enforces strict control over write operations while allowing public read access to certain collections.
+ * This ruleset prioritizes public read access for the majority of content
+ * (artworks, skills, education) to facilitate discovery, while restricting
+ * write access to the application itself, requiring authentication. The site's profile information
+ * is also publicly readable but write-protected. This allows for easy
+ * content consumption while maintaining strict control over data modification.
  *
  * Data Structure:
- * The Firestore database consists of a single profile document under `/site/profile` and three top-level collections: `/artworks`, `/skills`, and `/education`.
+ * - /site/profile: Contains the site's profile. Publicly readable, write-protected.
+ * - /artworks: A collection of artwork. Publicly readable, write-protected.
+ * - /skills: A collection of skills. Publicly readable, write-protected.
+ * - /education: A collection of education entries. Publicly readable, write-protected.
  *
  * Key Security Decisions:
- * - Public read access is granted to the `/artworks`, `/skills`, and `/education` collections to allow open data consumption.
- * - All write operations (create, update, delete) require authentication and are strictly controlled.
- * - The `/site/profile` document is read-only for all, and only server-side code can write to it (using the Firebase Admin SDK).
- * - No user-specific data trees are present; thus, ownership-based access control is not applied.
+ * - Public read access for artworks, skills and education to maximize visibility.
+ * - Write access is denied to all authenticated users.
  *
- * Denormalization for Authorization:
- *  - Not applicable, as there are no user-specific documents or relationships that require authorization.
- *
- * Structural Segregation:
- *  - Not applicable, as there is no need to segregate public and private data.
+ * Denormalization for Authorization: N/A (No user-specific data or ownership).
+ * Structural Segregation: N/A (All public collections).
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Restricts read and write access to the site profile.
+     * @description Grants public read access to the site's profile information but restricts write access.
      * @path /site/profile
-     * @allow get, list: if true;
-     * @deny create, update, delete: if true;
-     * @principle The /site/profile document is read-only and only mutable from the backend.
+     * @allow (get, list): Any user can read the profile.
+     * @deny (create, update, delete): No user can modify the profile.
+     * @principle Allows public read access while restricting modifications.
      */
     match /site/profile {
-      allow get: if true;
-      allow list: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Allows public read access to artworks, but restricts writes.
-     * @path /artworks/{artworkId}
-     * @allow get, list: if true;
-     * @deny create, update, delete: if false;
-     * @principle Allows public read access, but requires authentication for writes.
+     * @description Grants public read access to the artworks collection but restricts write access.
+     * @path /artworks
+     * @allow (get, list): Any user can read the artworks.
+     * @deny (create, update, delete): No user can modify the artworks.
+     * @principle Allows public read access while restricting modifications.
      */
     match /artworks/{artworkId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Allows public read access to skills, but restricts writes.
-     * @path /skills/{skillId}
-     * @allow get, list: if true;
-     * @deny create, update, delete: if false;
-     * @principle Allows public read access, but requires authentication for writes.
+     * @description Grants public read access to the skills collection but restricts write access.
+     * @path /skills
+     * @allow (get, list): Any user can read the skills.
+     * @deny (create, update, delete): No user can modify the skills.
+     * @principle Allows public read access while restricting modifications.
      */
     match /skills/{skillId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Allows public read access to education entries, but restricts writes.
-     * @path /education/{educationId}
-     * @allow get, list: if true;
-     * @deny create, update, delete: if false;
-     * @principle Allows public read access, but requires authentication for writes.
+     * @description Grants public read access to the education collection but restricts write access.
+     * @path /education
+     * @allow (get, list): Any user can read the education entries.
+     * @deny (create, update, delete): No user can modify the education entries.
+     * @principle Allows public read access while restricting modifications.
      */
     match /education/{educationId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
   }
 }
