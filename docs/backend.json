@@ -1,47 +1,6 @@
 
 {
   "entities": {
-    "profile": {
-      "title": "Profile",
-      "description": "Public profile information for the portfolio.",
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string",
-          "description": "The artist's full name."
-        },
-        "title": {
-          "type": "string",
-          "description": "The artist's title or specialization."
-        },
-        "bio": {
-          "type": "string",
-          "description": "A short biography of the artist."
-        },
-        "artistAvailability": {
-          "type": "string",
-          "description": "Information about the artist's availability for commissions."
-        },
-        "artistStyle": {
-          "type": "string",
-          "description": "A description of the artist's style."
-        },
-        "contact": {
-          "type": "object",
-          "properties": {
-            "email": { "type": "string", "format": "email" },
-            "social": {
-              "type": "object",
-              "properties": {
-                "twitter": { "type": "string", "format": "uri" },
-                "instagram": { "type": "string", "format": "uri" },
-                "linkedin": { "type": "string", "format": "uri" }
-              }
-            }
-          }
-        }
-      }
-    },
     "artwork": {
       "title": "Artwork",
       "description": "Represents a single piece of artwork in the gallery.",
@@ -109,42 +68,12 @@
         }
       },
        "required": ["name", "level", "category", "order"]
-    },
-    "education": {
-      "title": "Education",
-      "description": "Represents a single educational entry.",
-      "type": "object",
-      "properties": {
-        "institution": {
-          "type": "string",
-          "description": "The name of the institution."
-        },
-        "degree": {
-          "type": "string",
-          "description": "The degree or certification obtained."
-        },
-        "description": {
-          "type": "string",
-          "description": "A short description."
-        },
-        "order": {
-           "type": "number",
-           "description": "The display order of the education entry."
-        }
-      },
-      "required": ["institution", "degree", "description", "order"]
     }
   },
   "auth": {
     "providers": ["password"]
   },
   "firestore": {
-    "/site/profile": {
-      "schema": {
-        "$ref": "#/entities/profile"
-      },
-      "description": "Stores the site's main profile information."
-    },
     "/artworks": {
        "schema": {
         "$ref": "#/entities/artwork"
@@ -156,12 +85,6 @@
         "$ref": "#/entities/skill"
       },
       "description": "Collection of all skills."
-    },
-    "/education": {
-      "schema": {
-        "$ref": "#/entities/education"
-      },
-      "description": "Collection of all education entries."
     }
   }
 }

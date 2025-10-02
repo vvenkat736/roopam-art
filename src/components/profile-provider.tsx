@@ -3,7 +3,8 @@
 
 import React, { createContext, useContext } from 'react';
 import type { ProfileData } from '@/lib/types';
-import { useDoc } from '@/firebase/firestore/use-doc';
+import { profile as staticProfile } from '@/lib/data';
+
 
 interface ProfileContextType {
   profile: ProfileData | null;
@@ -13,10 +14,15 @@ interface ProfileContextType {
 const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
-  const { data: profile, loading } = useDoc<ProfileData>('site/profile');
+  // Since profile data is now static, we can provide it directly.
+  // The 'loading' state is set to false as data is available immediately.
+  const value = {
+    profile: staticProfile,
+    loading: false,
+  };
 
   return (
-    <ProfileContext.Provider value={{ profile, loading }}>
+    <ProfileContext.Provider value={value}>
       {children}
     </ProfileContext.Provider>
   );

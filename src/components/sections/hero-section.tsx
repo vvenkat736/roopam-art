@@ -10,32 +10,10 @@ import { Doodle } from '../doodle';
 import { useProfile } from '../profile-provider';
 import { Skeleton } from '../ui/skeleton';
 import { useEditMode } from '../edit-mode-provider';
-import { setDoc, doc } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
-import { EditableField } from './editable-field';
 
 const HeroSection = ({ isAdmin }: { isAdmin?: boolean }) => {
   const { profile, loading } = useProfile();
   const editMode = useEditMode();
-  const db = useFirestore();
-
-  const handleSave = (field: string) => async (value: string) => {
-    if (!profile || !db) return;
-    const profileRef = doc(db, 'site', 'profile');
-    const updatedData = { ...profile, [field]: value };
-    
-    setDoc(profileRef, updatedData, { merge: true })
-      .catch(async (serverError) => {
-        const permissionError = new FirestorePermissionError({
-          path: profileRef.path,
-          operation: 'update',
-          requestResourceData: { [field]: value },
-        });
-        errorEmitter.emit('permission-error', permissionError);
-      });
-  };
 
   if (loading) {
     return (
@@ -59,6 +37,10 @@ const HeroSection = ({ isAdmin }: { isAdmin?: boolean }) => {
     )
   }
 
+  if (!profile) {
+    return null;
+  }
+
   return (
     <section id="home" className="relative w-full bg-background overflow-hidden">
       {isAdmin && editMode && (
@@ -76,14 +58,14 @@ const HeroSection = ({ isAdmin }: { isAdmin?: boolean }) => {
           <div className="flex flex-col justify-center space-y-4">
             <div className="space-y-4">
               <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-                <EditableField isAdmin={!!isAdmin} initialValue={profile?.name} onSave={handleSave('name')} />
+                {profile.name}
               </h1>
               <h2 className="text-2xl font-medium text-muted-foreground sm:text-3xl">
-                <EditableField isAdmin={!!isAdmin} initialValue={profile?.title} onSave={handleSave('title')} />
+                {profile.title}
               </h2>
-              <div className="max-w-[600px] text-foreground/80 md:text-xl min-h-[72px]">
-                <EditableField isAdmin={!!isAdmin} initialValue={profile?.bio} onSave={handleSave('bio')} multiline />
-              </div>
+              <p className="max-w-[600px] text-foreground/80 md:text-xl min-h-[72px] whitespace-pre-wrap">
+                {profile.bio}
+              </p>
             </div>
             <div className="flex flex-col gap-4 min-[400px]:flex-row items-center">
               <Link href="#gallery">

@@ -7,15 +7,9 @@ import { Mail, Twitter, Instagram, Linkedin } from 'lucide-react';
 import { Icons } from './icons';
 import { useProfile } from './profile-provider';
 import { Skeleton } from './ui/skeleton';
-import { EditableLink } from './sections/editable-link';
-import { useFirestore } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 
 const Footer = ({ isAdmin }: { isAdmin?: boolean }) => {
   const { profile, loading } = useProfile();
-  const db = useFirestore();
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
 
   useEffect(() => {
@@ -25,52 +19,6 @@ const Footer = ({ isAdmin }: { isAdmin?: boolean }) => {
     }, 60000);
     return () => clearInterval(timer);
   }, []);
-
-  const handleSocialSave = (socialField: 'twitter' | 'instagram' | 'linkedin') => async (value: string) => {
-    if (!profile || !db) return;
-    const profileRef = doc(db, 'site', 'profile');
-    const updatedData = { 
-        ...profile, 
-        contact: { 
-            ...profile.contact, 
-            social: {
-                ...profile.contact.social,
-                [socialField]: value 
-            }
-        } 
-    };
-    
-    setDoc(profileRef, updatedData, { merge: true })
-      .catch(async (serverError) => {
-        const permissionError = new FirestorePermissionError({
-          path: profileRef.path,
-          operation: 'update',
-          requestResourceData: { contact: { social: { [socialField]: value } } },
-        });
-        errorEmitter.emit('permission-error', permissionError);
-      });
-  };
-
-  const handleEmailSave = async (value: string) => {
-    if (!profile || !db) return;
-    const profileRef = doc(db, 'site', 'profile');
-    const updatedData = { 
-        ...profile, 
-        contact: { 
-            ...profile.contact,
-            email: value
-        }
-    };
-    setDoc(profileRef, updatedData, { merge: true })
-        .catch(async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-            path: profileRef.path,
-            operation: 'update',
-            requestResourceData: { contact: { email: value } },
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        });
-  };
 
   if (loading) {
     return (
@@ -100,39 +48,40 @@ const Footer = ({ isAdmin }: { isAdmin?: boolean }) => {
           </Link>
 
           <div className="flex gap-4 items-center">
-             <EditableLink
+             <a
               href={profile.contact.social.twitter}
-              onSave={handleSocialSave('twitter')}
-              isAdmin={!!isAdmin}
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="Twitter"
+              className="text-muted-foreground hover:text-primary transition-colors"
             >
               <Twitter className="h-5 w-5" />
-            </EditableLink>
-             <EditableLink
+            </a>
+             <a
               href={profile.contact.social.instagram}
-              onSave={handleSocialSave('instagram')}
-              isAdmin={!!isAdmin}
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="Instagram"
+              className="text-muted-foreground hover:text-primary transition-colors"
             >
               <Instagram className="h-5 w-5" />
-            </EditableLink>
-            <EditableLink
+            </a>
+            <a
               href={profile.contact.social.linkedin}
-              onSave={handleSocialSave('linkedin')}
-              isAdmin={!!isAdmin}
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="LinkedIn"
+              className="text-muted-foreground hover:text-primary transition-colors"
             >
               <Linkedin className="h-5 w-5" />
-            </EditableLink>
-            <EditableLink
+            </a>
+            <a
               href={`mailto:${profile.contact.email}`}
-              onSave={handleEmailSave}
-              isAdmin={!!isAdmin}
-              isMail
               aria-label="Email"
+               className="text-muted-foreground hover:text-primary transition-colors"
             >
               <Mail className="h-5 w-5" />
-            </EditableLink>
+            </a>
           </div>
 
           <p className="text-sm text-muted-foreground">
