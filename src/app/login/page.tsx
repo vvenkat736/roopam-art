@@ -1,4 +1,5 @@
-import { AuthForm } from "@/components/auth-form";
+
+import { AuthFormClient } from "@/components/auth-form-client";
 import { Icons } from "@/components/icons";
 import Link from "next/link";
 
@@ -12,7 +13,7 @@ export default function LoginPage() {
             <span className="text-2xl font-bold">Gambroos den</span>
           </Link>
         </div>
-        <AuthForm />
+        <AuthFormClient />
       </div>
     </div>
   );
