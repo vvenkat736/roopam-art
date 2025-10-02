@@ -10,6 +10,7 @@ import type { FirebaseApp } from 'firebase/app';
 import type { Auth, User } from 'firebase/auth';
 import { onAuthStateChanged } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
+import { FirebaseErrorListener } from '@/components/firebase-error-listener';
 
 interface FirebaseContextValue {
   app: FirebaseApp | null;
@@ -72,6 +73,7 @@ export function FirebaseProvider({
 
   return (
     <FirebaseContext.Provider value={value}>
+      <FirebaseErrorListener />
       {children}
     </FirebaseContext.Provider>
   );

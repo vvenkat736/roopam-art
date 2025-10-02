@@ -15,6 +15,8 @@ import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 import type { ProfileData } from '@/lib/data';
 import { profile as staticProfile } from '@/lib/data';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 
 const EditableField = ({
   value,
@@ -75,11 +77,16 @@ const HeroSection = () => {
     if (!db || !isAdmin) return;
     
     const profileRef = doc(db, 'site', 'profile');
-    try {
-      await setDoc(profileRef, { [fieldName]: newValue }, { merge: true });
-    } catch (e) {
-      console.error('Failed to save profile field:', e);
-    }
+    const dataToSave = { [fieldName]: newValue };
+    
+    setDoc(profileRef, dataToSave, { merge: true }).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: profileRef.path,
+            operation: 'update',
+            requestResourceData: dataToSave,
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
+    });
   };
 
   const EditButton = ({ onClick }: { onClick: () => void }) => {
