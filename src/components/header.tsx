@@ -3,17 +3,23 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Icons } from '@/components/icons';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, LogIn, LogOut, User } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
   SheetClose,
 } from '@/components/ui/sheet';
+import { useFirebase } from '@/firebase';
+import { logout } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
 
 const navLinks = [
   { href: '#gallery', label: 'Gallery' },
@@ -25,7 +31,10 @@ const navLinks = [
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  
+  const { user, loading } = useFirebase();
+  const router = useRouter();
+  const { toast } = useToast();
+
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
@@ -38,6 +47,46 @@ const Header = () => {
     setIsMobileMenuOpen(false);
   };
   
+  const handleLogout = async () => {
+    await logout();
+    toast({
+      title: "Logged Out",
+      description: "You have been successfully logged out.",
+    });
+    router.push('/');
+    router.refresh();
+  };
+
+  const handleLogin = () => {
+    router.push('/login');
+  };
+
+  const renderAuthButton = () => {
+    if (loading) {
+      return <Button variant="ghost" size="icon" disabled><Loader2 className="h-5 w-5 animate-spin" /></Button>;
+    }
+    if (user) {
+      return (
+        <div className="flex items-center gap-2">
+          <Avatar className="h-9 w-9">
+            <AvatarImage src={user.photoURL ?? ''} alt={user.displayName ?? 'User'} />
+            <AvatarFallback><User/></AvatarFallback>
+          </Avatar>
+          <Button variant="outline" onClick={handleLogout}>
+            <LogOut className="mr-2 h-4 w-4" />
+            Logout
+          </Button>
+        </div>
+      );
+    }
+    return (
+      <Button onClick={handleLogin}>
+        <LogIn className="mr-2 h-4 w-4" />
+        Admin Login
+      </Button>
+    );
+  };
+
   return (
     <header
       className={cn(
@@ -65,6 +114,9 @@ const Header = () => {
 
         <div className="flex items-center gap-2">
           <ThemeSwitcher />
+          <div className="hidden md:flex">
+            {renderAuthButton()}
+          </div>
           <div className="md:hidden">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger asChild>
@@ -87,7 +139,7 @@ const Header = () => {
                         </Button>
                       </SheetClose>
                   </div>
-                  <nav className="flex flex-col gap-4">
+                  <nav className="flex flex-col gap-4 mb-6">
                     {navLinks.map((link) => (
                       <SheetClose asChild key={link.href}>
                         <Link
@@ -100,6 +152,9 @@ const Header = () => {
                       </SheetClose>
                     ))}
                   </nav>
+                  <div className="mt-auto">
+                    {renderAuthButton()}
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>

@@ -14,11 +14,16 @@ import {
   useMemoFirebase,
 } from './provider';
 import { FirebaseClientProvider } from './client-provider';
+import { app, db, auth as firebaseAuth } from './config';
 
 // This is a barrel file. It's a single file that exports all the other
 // files in this directory. This is useful for keeping imports clean.
 // Instead of having to import from multiple files, you can just import
 // from this one file.
+
+// We export the initialized instances directly for use in server actions
+// and other server-side code.
+export { app, db, firebaseAuth };
 
 export function initializeFirebase(firebaseConfig: any) {
   const app =

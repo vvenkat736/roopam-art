@@ -6,7 +6,10 @@ import {
   type AssessCommissionRequestInput,
   type AssessCommissionRequestOutput,
 } from "@/ai/flows/artwork-commission-status";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { auth } from "@/firebase/config";
 import { profile } from "@/lib/data";
+import { revalidatePath } from "next/cache";
 
 const CommissionDetailsSchema = z.object({
   commissionDetails: z.string(),
@@ -35,5 +38,40 @@ export async function assessCommission(
       reason:
         "An unexpected error occurred while assessing the request. Please try again later.",
     };
+  }
+}
+
+const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+});
+
+export async function login(input: z.infer<typeof loginSchema>) {
+  try {
+    const { email, password } = loginSchema.parse(input);
+    // Note: This is a simplification. In a real app, you'd use Firebase Admin SDK
+    // to create a custom token and sign in with that.
+    // For this starter, we're using client-side SDK functions on the server, which is not standard.
+    const userCredential = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+    revalidatePath("/");
+    return { uid: userCredential.user.uid };
+  } catch (error: any) {
+    console.error("Login failed:", error.message);
+    return { error: error.message };
+  }
+}
+
+export async function logout() {
+  try {
+    await signOut(auth);
+    revalidatePath("/");
+    return { success: true };
+  } catch (error: any) {
+    console.error("Logout failed:", error.message);
+    return { error: error.message };
   }
 }
