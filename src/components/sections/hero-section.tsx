@@ -63,7 +63,7 @@ const EditableField = ({
 const HeroSection = () => {
   const { isAdmin } = useAdmin();
   const db = useFirestore();
-  const { data: profileData, loading, error } = useDoc<ProfileData>('site/profile');
+  const { data: profileData, loading } = useDoc<ProfileData>('site/profile');
 
   const [isEditingName, setIsEditingName] = useState(false);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
@@ -105,7 +105,7 @@ const HeroSection = () => {
           <div className="flex flex-col justify-center space-y-4">
             <div className="space-y-4">
               <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-                {loading ? <Skeleton className="h-16 w-3/4" /> : 
+                {loading && !profileData ? <Skeleton className="h-16 w-3/4" /> : 
                   <EditableField
                     value={profile.name}
                     onSave={handleSave}
@@ -117,7 +117,7 @@ const HeroSection = () => {
                 {!isEditingName && <EditButton onClick={() => setIsEditingName(true)} />}
               </h1>
               <h2 className="text-2xl font-medium text-muted-foreground sm:text-3xl">
-                {loading ? <Skeleton className="h-10 w-1/2" /> :
+                {loading && !profileData ? <Skeleton className="h-10 w-1/2" /> :
                   <EditableField
                     value={profile.title}
                     onSave={handleSave}
@@ -129,7 +129,7 @@ const HeroSection = () => {
                 {!isEditingTitle && <EditButton onClick={() => setIsEditingTitle(true)} />}
               </h2>
               <div className="max-w-[600px] text-foreground/80 md:text-xl min-h-[72px]">
-                 {loading ? (
+                 {loading && !profileData ? (
                   <div className="space-y-2">
                     <Skeleton className="h-6 w-full" />
                     <Skeleton className="h-6 w-full" />
