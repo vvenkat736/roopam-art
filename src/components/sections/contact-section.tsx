@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -8,10 +9,18 @@ import { Mail, PenSquare, Twitter, Instagram, Linkedin, Phone } from 'lucide-rea
 import { Doodle } from '../doodle';
 import { Icons } from '../icons';
 import { useProfile } from '../profile-provider';
+import { Skeleton } from '../ui/skeleton';
 
 // A business card component
 const BusinessCard = () => {
-    const { profile } = useProfile();
+    const { profile, loading } = useProfile();
+
+    if (loading) {
+        return <Skeleton className="h-48 w-full" />
+    }
+
+    if (!profile) return null;
+
     return (
         <div className="p-8 rounded-lg bg-card border-2 border-dashed">
             <div className="flex flex-col md:flex-row items-center justify-between gap-8">

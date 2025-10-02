@@ -1,3 +1,4 @@
+
 // A simple event emitter for Firebase errors.
 // This is used to decouple the error handling logic from the components.
 // In a larger app, you might use a more robust state management solution.

@@ -6,15 +6,36 @@ import Link from 'next/link';
 import { Mail, Twitter, Instagram, Linkedin } from 'lucide-react';
 import { Icons } from './icons';
 import { useProfile } from './profile-provider';
+import { Skeleton } from './ui/skeleton';
 
 const Footer = () => {
-  const { profile } = useProfile();
+  const { profile, loading } = useProfile();
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
 
   useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
+    const timer = setInterval(() => {
+      setCurrentYear(new Date().getFullYear());
+    }, 60000);
+    return () => clearInterval(timer);
   }, []);
 
+  if (loading) {
+    return (
+       <footer className="border-t bg-background">
+         <div className="container mx-auto px-4 md:px-6 py-8">
+            <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+                <Skeleton className="h-8 w-32" />
+                <div className="flex gap-4 items-center">
+                    <Skeleton className="h-5 w-24" />
+                </div>
+                 <Skeleton className="h-4 w-48" />
+            </div>
+         </div>
+       </footer>
+    )
+  }
+
+  if (!profile) return null;
 
   return (
     <footer className="border-t bg-background">

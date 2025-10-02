@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -47,8 +48,8 @@ function MainContent({ isAdmin }: { isAdmin: boolean }) {
       <main className="flex-1">
         <HeroSection isAdmin={isAdmin} />
         <ArtworkGallerySection isAdmin={isAdmin} />
-        <SkillsSection />
-        <EducationSection />
+        <SkillsSection isAdmin={isAdmin} />
+        <EducationSection isAdmin={isAdmin} />
         <ContactSection />
       </main>
       <Footer />

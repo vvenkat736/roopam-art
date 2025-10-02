@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -6,13 +7,15 @@ import { Icons } from '@/components/icons';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, LogOut } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
   SheetClose,
 } from '@/components/ui/sheet';
+import { useUser } from '@/firebase/auth/use-user';
+import { useRouter } from 'next/navigation';
 
 const navLinks = [
   { href: '#gallery', label: 'Gallery' },
@@ -21,9 +24,12 @@ const navLinks = [
   { href: '#contact', label: 'Contact' },
 ];
 
-const Header = () => {
+const Header = ({ isAdmin }: { isAdmin?: boolean }) => {
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { logout } = useUser();
+  const router = useRouter();
+
 
   useEffect(() => {
     const handleScroll = () => {
@@ -37,6 +43,13 @@ const Header = () => {
     setIsMobileMenuOpen(false);
   };
   
+  const handleLogout = async () => {
+    await logout();
+    router.push('/');
+    // Force a full reload to clear state
+    window.location.reload();
+  };
+
   return (
     <header
       className={cn(
@@ -64,6 +77,12 @@ const Header = () => {
 
         <div className="flex items-center gap-2">
           <ThemeSwitcher />
+           {isAdmin && (
+            <Button variant="outline" size="sm" onClick={handleLogout}>
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
+            </Button>
+          )}
           <div className="md:hidden">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger asChild>
@@ -99,6 +118,12 @@ const Header = () => {
                       </SheetClose>
                     ))}
                   </nav>
+                   {isAdmin && (
+                    <Button variant="outline" onClick={handleLogout}>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Logout
+                    </Button>
+                  )}
                 </div>
               </SheetContent>
             </Sheet>

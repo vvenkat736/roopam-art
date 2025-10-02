@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview This file defines custom error types for Firebase operations.
  * This is useful for providing more context to the user when an error occurs,
