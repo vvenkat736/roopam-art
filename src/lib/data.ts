@@ -1,4 +1,5 @@
-import { type Artwork, type SkillCategory, type Education } from './types';
+
+import { type SkillCategory, type Education } from './types';
 
 export const profile = {
   name: 'Rangapriya Aravamudhan',
@@ -15,69 +16,6 @@ export const profile = {
   artistAvailability: "Currently available for 1-2 new commissions per month, depending on complexity. Priority is given to projects that align with themes of nature, technology, and surrealism.",
   artistStyle: "The artist's style is characterized by a blend of surrealism and scientific illustration, often using vibrant color palettes and intricate details. They are proficient in both traditional mediums like oil painting and digital tools like Procreate and Blender."
 };
-
-export const artworks: Artwork[] = [
-  {
-    id: '1',
-    title: 'Celestial Bloom',
-    description:
-      'A vibrant abstract painting exploring the birth of a star, painted with acrylics on a large canvas.',
-    price: 1200,
-    status: 'Available',
-    imageId: 'artwork_1',
-    category: 'Biology'
-  },
-  {
-    id: '2',
-    title: 'Forest Spirit',
-    description:
-      'A digital illustration of a mythical creature in a mystical forest, focusing on atmospheric lighting.',
-    price: 850,
-    status: 'Available',
-    imageId: 'artwork_2',
-    category: 'Botany'
-  },
-  {
-    id: '3',
-    title: 'Sunrise Over the Ridge',
-    description:
-      'A serene landscape painting of a mountain range at sunrise, capturing the first light of day.',
-    price: 2500,
-    status: 'Sold',
-    imageId: 'artwork_3',
-    category: 'Educational'
-  },
-  {
-    id: '4',
-    title: 'Echoes of Antiquity',
-    description:
-      'A detailed pencil sketch of a classical statue, focusing on texture and shadow.',
-    price: 600,
-    status: 'Commissionable',
-    imageId: 'artwork_4',
-    category: 'Biology'
-  },
-  {
-    id: '5',
-    title: 'Pixel Blast',
-    description:
-      'A colorful pop art piece inspired by retro video games and comic books.',
-    price: 750,
-    status: 'Available',
-    imageId: 'artwork_5',
-    category: 'Educational'
-  },
-  {
-    id: '6',
-    title: 'Metropolis in Rain',
-    description:
-      'A watercolor painting of a bustling city street, with colors bleeding to represent rain and reflections.',
-    price: 1800,
-    status: 'Sold',
-    imageId: 'artwork_6',
-    category: 'Microbiology'
-  },
-];
 
 export const skills: SkillCategory[] = [
   {

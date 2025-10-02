@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -5,7 +6,6 @@ import {
   query,
   collection,
   where,
-  type Firestore,
   type Query,
   type DocumentData,
 } from 'firebase/firestore';
@@ -20,6 +20,7 @@ export function useCollection<T>(path: string, field?: string, value?: string) {
 
   useEffect(() => {
     if (!db) {
+      setLoading(false); // Set loading to false if db is not available
       return;
     }
     let q: Query<DocumentData>;

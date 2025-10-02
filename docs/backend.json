@@ -41,6 +41,50 @@
           }
         }
       }
+    },
+    "artwork": {
+      "title": "Artwork",
+      "description": "Represents a single piece of artwork in the gallery.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the artwork."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the artwork."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the artwork in USD."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Available", "Sold", "Commissionable"],
+          "description": "The current status of the artwork."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Biology", "Botany", "Microbiology", "Educational"],
+          "description": "The category of the artwork."
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL of the artwork image stored in Firebase Storage."
+        },
+        "imageHint": {
+          "type": "string",
+          "description": "A hint for AI image search."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the artwork was added."
+        }
+      },
+      "required": ["title", "description", "price", "status", "category", "imageUrl", "createdAt"]
     }
   },
   "auth": {
@@ -52,6 +96,12 @@
         "$ref": "#/entities/profile"
       },
       "description": "Stores the site's main profile information."
+    },
+    "/artworks": {
+       "schema": {
+        "$ref": "#/entities/artwork"
+      },
+      "description": "Collection of all artworks in the gallery."
     }
   }
 }

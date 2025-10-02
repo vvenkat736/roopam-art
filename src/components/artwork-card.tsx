@@ -1,3 +1,6 @@
+
+'use client';
+
 import Image from 'next/image';
 import {
   Card,
@@ -8,15 +11,36 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { type Artwork } from '@/lib/types';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { cn } from '@/lib/utils';
+import { Button } from './ui/button';
+import { Trash2, Loader2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useFirestore } from '@/firebase';
+import { doc, deleteDoc } from 'firebase/firestore';
+import { getStorage, ref, deleteObject } from "firebase/storage";
+import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
+
 
 interface ArtworkCardProps {
   artwork: Artwork;
+  isEditing?: boolean;
 }
 
-const ArtworkCard = ({ artwork }: ArtworkCardProps) => {
-  const placeholder = PlaceHolderImages.find((p) => p.id === artwork.imageId);
+const ArtworkCard = ({ artwork, isEditing }: ArtworkCardProps) => {
+  const db = useFirestore();
+  const { toast } = useToast();
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -37,17 +61,73 @@ const ArtworkCard = ({ artwork }: ArtworkCardProps) => {
     }
   };
 
+  const handleDelete = async () => {
+    if (!db || !artwork.id) return;
+    setIsDeleting(true);
+    try {
+      // Delete from Firestore
+      await deleteDoc(doc(db, 'artworks', artwork.id));
+
+      // Delete from Storage
+      if (artwork.imageUrl) {
+        const storage = getStorage();
+        const imageRef = ref(storage, artwork.imageUrl);
+        await deleteObject(imageRef);
+      }
+
+      toast({
+        title: "Artwork Deleted",
+        description: `"${artwork.title}" has been removed from your gallery.`,
+      });
+    } catch (error) {
+      console.error("Error deleting artwork: ", error);
+      toast({
+        variant: "destructive",
+        title: "Deletion Failed",
+        description: "There was a problem deleting the artwork. Please try again.",
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
-    <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+    <Card className="overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 relative group/card">
+       {isEditing && (
+        <div className="absolute top-2 right-2 z-10 opacity-0 group-hover/card:opacity-100 transition-opacity">
+           <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive" size="icon" disabled={isDeleting}>
+                 {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action cannot be undone. This will permanently delete the artwork
+                  "{artwork.title}" and remove its image from storage.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDelete} className={cn(buttonVariants({variant: "destructive"}))}>
+                  Yes, delete it
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      )}
       <CardHeader className="p-0">
         <div className="relative group aspect-[3/4] overflow-hidden">
-          {placeholder && (
+          {artwork.imageUrl && (
             <Image
-              src={placeholder.imageUrl}
+              src={artwork.imageUrl}
               alt={artwork.title}
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-105"
-              data-ai-hint={placeholder.imageHint}
+              data-ai-hint={artwork.imageHint}
             />
           )}
           <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-all duration-300"></div>
