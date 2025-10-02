@@ -15,8 +15,11 @@ import { getStorage, ref, getDownloadURL, uploadBytes } from 'firebase/storage';
 import { useEditMode } from '../edit-mode-provider';
 import { useToast } from '@/hooks/use-toast';
 import { EditableLink } from './editable-link';
-import { updateProfile } from '@/app/actions';
-import { app } from '@/firebase/config';
+import { setDoc, doc } from 'firebase/firestore';
+import { app, db } from '@/firebase/config';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
+
 
 const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
   const { data: profile, loading } = useDoc<ProfileData>('site/profile');
@@ -40,7 +43,17 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
   }, []);
 
   const handleSave = (field: keyof ProfileData, value: any) => {
-    updateProfile({ [field]: value });
+    const profileRef = doc(db, 'site/profile');
+    const data = { [field]: value };
+    setDoc(profileRef, data, { merge: true })
+      .catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: 'site/profile',
+            operation: 'update',
+            requestResourceData: data,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
   };
   
   const handleSaveContact = (field: string, value: string) => {
@@ -49,7 +62,16 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
     for (let i = keys.length - 1; i >= 0; i--) {
         updateData = { [keys[i]]: updateData };
     }
-    updateProfile(updateData);
+    const profileRef = doc(db, 'site/profile');
+    setDoc(profileRef, updateData, { merge: true })
+        .catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: 'site/profile',
+                operation: 'update',
+                requestResourceData: updateData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
   };
 
 

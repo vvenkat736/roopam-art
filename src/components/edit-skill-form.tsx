@@ -28,7 +28,11 @@ import { Loader2, Trash2 } from 'lucide-react';
 import type { Skill } from '@/lib/types';
 import { Slider } from './ui/slider';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './ui/alert-dialog';
-import { addSkill, updateSkill, deleteSkill } from '@/app/actions';
+import { addDoc, collection, updateDoc, doc, deleteDoc } from 'firebase/firestore';
+import { db } from '@/firebase/config';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
+
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -84,27 +88,44 @@ export function EditSkillForm({
     }
   }, [open, skill, category, form, existingSkills]);
 
+  const onSaveSuccess = () => {
+    toast({
+        title: skill ? 'Skill Updated' : 'Skill Added',
+        description: `The skill has been saved.`,
+    });
+    onOpenChange(false);
+  }
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     try {
         if (skill) {
-            await updateSkill(skill.id, values);
+            const docRef = doc(db, 'skills', skill.id);
+            updateDoc(docRef, values)
+                .then(onSaveSuccess)
+                .catch(async (serverError) => {
+                    const permissionError = new FirestorePermissionError({
+                        path: `skills/${skill.id}`,
+                        operation: 'update',
+                        requestResourceData: values,
+                    });
+                    errorEmitter.emit('permission-error', permissionError);
+                });
         } else {
-            await addSkill(values);
+            const skillsCollection = collection(db, 'skills');
+            addDoc(skillsCollection, values)
+                .then(onSaveSuccess)
+                .catch(async (serverError) => {
+                    const permissionError = new FirestorePermissionError({
+                        path: 'skills',
+                        operation: 'create',
+                        requestResourceData: values,
+                    });
+                    errorEmitter.emit('permission-error', permissionError);
+                });
         }
-        toast({
-            title: skill ? 'Skill Updated' : 'Skill Added',
-            description: `"${values.name}" has been saved.`,
-        });
-        onOpenChange(false);
     } catch (error) {
         console.error("Error saving skill:", error);
-        toast({
-            variant: "destructive",
-            title: "Save Failed",
-            description: error instanceof Error ? error.message : "Could not save skill.",
-        });
     } finally {
         setIsSubmitting(false);
     }
@@ -115,19 +136,24 @@ export function EditSkillForm({
     setIsDeleting(true);
 
     try {
-        await deleteSkill(skill.id);
-        toast({
-            title: 'Skill Deleted',
-            description: `"${skill.name}" has been removed.`,
-        });
-        onOpenChange(false);
+        const docRef = doc(db, 'skills', skill.id);
+        deleteDoc(docRef)
+            .then(() => {
+                toast({
+                    title: 'Skill Deleted',
+                    description: `"${skill.name}" has been removed.`,
+                });
+                onOpenChange(false);
+            })
+            .catch(async (serverError) => {
+                const permissionError = new FirestorePermissionError({
+                    path: `skills/${skill.id}`,
+                    operation: 'delete',
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            });
     } catch (error) {
         console.error("Error deleting skill:", error);
-        toast({
-            variant: "destructive",
-            title: "Deletion Failed",
-            description: error instanceof Error ? error.message : "Could not delete skill.",
-        });
     } finally {
         setIsDeleting(false);
     }

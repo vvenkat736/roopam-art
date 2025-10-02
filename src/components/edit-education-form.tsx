@@ -28,7 +28,10 @@ import { Loader2, Trash2 } from 'lucide-react';
 import type { Education } from '@/lib/types';
 import { Textarea } from './ui/textarea';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './ui/alert-dialog';
-import { addEducation, updateEducation, deleteEducation } from '@/app/actions';
+import { addDoc, collection, updateDoc, doc, deleteDoc } from 'firebase/firestore';
+import { db } from '@/firebase/config';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 
 const formSchema = z.object({
@@ -79,26 +82,43 @@ export function EditEducationForm({
     }
   }, [open, education, existingCount, form]);
 
+  const onSaveSuccess = () => {
+    toast({
+      title: education ? 'Education Entry Updated' : 'Education Entry Added',
+      description: `The entry has been saved.`,
+    });
+    onOpenChange(false);
+  }
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     try {
       if (education) {
-        await updateEducation(education.id, values);
+        const docRef = doc(db, 'education', education.id);
+        updateDoc(docRef, values)
+            .then(onSaveSuccess)
+            .catch(async (serverError) => {
+                const permissionError = new FirestorePermissionError({
+                    path: `education/${education.id}`,
+                    operation: 'update',
+                    requestResourceData: values,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            });
       } else {
-        await addEducation(values);
+        addDoc(collection(db, 'education'), values)
+            .then(onSaveSuccess)
+            .catch(async (serverError) => {
+                const permissionError = new FirestorePermissionError({
+                    path: 'education',
+                    operation: 'create',
+                    requestResourceData: values,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            });
       }
-      toast({
-        title: education ? 'Education Entry Updated' : 'Education Entry Added',
-        description: `"${values.institution}" has been saved.`,
-      });
-      onOpenChange(false);
     } catch (error) {
       console.error("Error saving education:", error);
-      toast({
-        variant: "destructive",
-        title: "Save Failed",
-        description: error instanceof Error ? error.message : "Could not save education entry.",
-      });
     } finally {
       setIsSubmitting(false);
     }
@@ -108,19 +128,24 @@ export function EditEducationForm({
     if (!education) return;
     setIsDeleting(true);
     try {
-        await deleteEducation(education.id);
-        toast({
-            title: 'Education Entry Deleted',
-            description: `"${education.institution}" has been removed.`,
-        });
-        onOpenChange(false);
+        const docRef = doc(db, 'education', education.id);
+        deleteDoc(docRef)
+            .then(() => {
+                toast({
+                    title: 'Education Entry Deleted',
+                    description: `"${education.institution}" has been removed.`,
+                });
+                onOpenChange(false);
+            })
+            .catch(async (serverError) => {
+                const permissionError = new FirestorePermissionError({
+                    path: `education/${education.id}`,
+                    operation: 'delete',
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            });
     } catch (error) {
         console.error("Error deleting education:", error);
-        toast({
-          variant: "destructive",
-          title: "Deletion Failed",
-          description: error instanceof Error ? error.message : "Could not delete education entry.",
-        });
     } finally {
         setIsDeleting(false);
     }

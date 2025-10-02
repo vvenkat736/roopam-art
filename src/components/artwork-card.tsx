@@ -27,10 +27,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
-import { deleteArtwork } from '@/app/actions';
 import { getStorage, ref, deleteObject } from 'firebase/storage';
+import { doc, deleteDoc } from 'firebase/firestore';
 import { buttonVariants } from './ui/button';
-import { app } from '@/firebase/config';
+import { app, db } from '@/firebase/config';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
+
 
 interface ArtworkCardProps {
   artwork: Artwork;
@@ -78,13 +81,23 @@ const ArtworkCard = ({ artwork, isEditing }: ArtworkCardProps) => {
         }
       }
       
-      // Delete from Firestore via server action
-      await deleteArtwork(artwork.id);
+      // Delete from Firestore
+      const docRef = doc(db, 'artworks', artwork.id);
+      deleteDoc(docRef)
+        .then(() => {
+           toast({
+              title: "Artwork Deleted",
+              description: `"${artwork.title}" has been removed from your gallery.`,
+            });
+        })
+        .catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: `artworks/${artwork.id}`,
+                operation: 'delete',
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
 
-      toast({
-        title: "Artwork Deleted",
-        description: `"${artwork.title}" has been removed from your gallery.`,
-      });
     } catch (error) {
       console.error("Error deleting artwork: ", error);
       toast({

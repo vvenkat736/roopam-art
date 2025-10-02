@@ -26,7 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
-import { serverTimestamp } from "firebase/firestore";
+import { serverTimestamp, addDoc, collection } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import {
   Select,
@@ -36,8 +36,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { type ArtworkStatus, type ArtworkCategory } from "@/lib/types";
-import { addArtwork } from "@/app/actions";
-import { app } from "@/firebase/config";
+import { app, db } from "@/firebase/config";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 const formSchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters."),
@@ -90,15 +91,25 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
         createdAt: serverTimestamp(),
       };
       
-      // 3. Call server action to add artwork data to Firestore
-      await addArtwork(artworkData);
-      
-      toast({
-        title: "Artwork Added",
-        description: `"${values.title}" has been added to your gallery.`,
-      });
-      form.reset();
-      onOpenChange(false);
+      // 3. Add artwork data to Firestore
+      const artworksCollection = collection(db, 'artworks');
+      addDoc(artworksCollection, artworkData)
+        .then(() => {
+            toast({
+              title: "Artwork Added",
+              description: `"${values.title}" has been added to your gallery.`,
+            });
+            form.reset();
+            onOpenChange(false);
+        })
+        .catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: 'artworks',
+                operation: 'create',
+                requestResourceData: artworkData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
       
     } catch (error) {
       console.error("Error adding new artwork:", error);
