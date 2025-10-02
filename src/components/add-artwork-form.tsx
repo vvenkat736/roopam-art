@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from "react";
@@ -67,6 +66,7 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
       price: 0,
       status: "Available",
       category: "Biology",
+      imageHint: "",
     },
   });
 
@@ -209,7 +209,7 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
                          <FormControl>
                             <SelectTrigger>
                                 <SelectValue placeholder="Select a category" />
-                            </SelectTrigger>
+                            </Trigger>
                          </FormControl>
                         <SelectContent>
                             {(['Biology', 'Botany', 'Microbiology', 'Educational'] as ArtworkCategory[]).map(cat => (
