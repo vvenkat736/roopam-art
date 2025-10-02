@@ -19,6 +19,7 @@ import { useFirebase } from '@/firebase';
 export default function PageContent() {
   const router = useRouter();
   const { user, loading: userLoading } = useFirebase();
+  const [isGuest, setIsGuest] = React.useState(false);
 
   if (userLoading) {
     return <LoadingScreen />;
@@ -40,13 +41,6 @@ export default function PageContent() {
       </div>
     );
   }
-  
-  // If no user, show the welcome screen.
-  // The 'View as Guest' button will re-render this component, but since 'user' will still be null,
-  // it needs a way to show the content. A simple solution is a temporary client-side state.
-  // A better long-term solution might involve URL query params or a more complex state management.
-  // For now, this is a minimal-change fix. A quick local state will do.
-  const [isGuest, setIsGuest] = React.useState(false);
   
   if (isGuest) {
      return (
