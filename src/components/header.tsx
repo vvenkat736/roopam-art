@@ -14,7 +14,7 @@ import {
   SheetTrigger,
   SheetClose,
 } from '@/components/ui/sheet';
-import { useFirebase, useAuth } from '@/firebase/provider';
+import { useAuth, useUser } from '@/firebase/provider';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -28,7 +28,7 @@ const navLinks = [
 ];
 
 const Header = () => {
-  const { user, loading } = useFirebase();
+  const { user, loading } = useUser();
   const auth = useAuth();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
