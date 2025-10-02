@@ -202,7 +202,7 @@ const HeroSection = () => {
                 </a>
               </div>
           </div>
-          <div className="relative hidden lg:flex items-center justify-center">
+          <div className="relative hidden md:flex items-center justify-center">
              <div className="absolute inset-0.5 rounded-full bg-primary/10 animate-pulse"></div>
             <Image
               src="https://storage.googleapis.com/aai-web-samples/tweety.png"
