@@ -1,6 +1,6 @@
 
 'use client';
-import { getApp, getApps, initializeApp } from 'firebase/app';
+import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
@@ -14,7 +14,7 @@ import {
   useMemoFirebase,
 } from './provider';
 import { FirebaseClientProvider } from './client-provider';
-import { app, getDb, getFirebaseAuth } from './config';
+import { app, db, auth as firebaseAuth } from './config';
 import { useUser } from './auth/use-user';
 
 
@@ -25,9 +25,7 @@ import { useUser } from './auth/use-user';
 
 // We export the initialized instances directly for use in server actions
 // and other server-side code.
-export const db = getDb();
-export const firebaseAuth = getFirebaseAuth();
-export { app };
+export { app, db, firebaseAuth };
 
 
 export function initializeFirebase(firebaseConfig: any) {

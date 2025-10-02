@@ -5,8 +5,8 @@
 // If you want to customize your Firebase configuration, please do so in a separate file.
 
 import { getApp, getApps, initializeApp, type FirebaseOptions } from 'firebase/app';
-import { getAuth, connectAuthEmulator } from 'firebase/auth';
-import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
+import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig: FirebaseOptions = {
   apiKey: "AIzaSyCofTUzhFGXG5pRwLfGnCsN1ySAEg9tuGM",
@@ -19,25 +19,6 @@ const firebaseConfig: FirebaseOptions = {
 };
 
 // Initialize Firebase
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-
-// Memoized instances
-let authInstance;
-let firestoreInstance;
-
-const getFirebaseAuth = () => {
-    if (!authInstance) {
-        authInstance = getAuth(app);
-    }
-    return authInstance;
-}
-
-const getDb = () => {
-    if (!firestoreInstance) {
-        firestoreInstance = getFirestore(app);
-    }
-    return firestoreInstance;
-}
-
-
-export { app, getFirebaseAuth, getDb };
+export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+export const auth = getAuth(app);
+export const db = getFirestore(app);
