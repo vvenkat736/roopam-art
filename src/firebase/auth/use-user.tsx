@@ -10,6 +10,7 @@ export function useUser() {
 
   useEffect(() => {
     if (!auth) {
+      // If auth is not available, we are not loading a user.
       setLoading(false);
       return;
     }

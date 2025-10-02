@@ -3,16 +3,21 @@ import { useEffect, useState } from 'react';
 import { doc, onSnapshot, type Firestore } from 'firebase/firestore';
 import { useFirestore } from '../provider';
 
-export function useDoc<T>(path: string) {
+export function useDoc<T>(path: string | null) {
   const db = useFirestore();
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    if (!db) {
+    // Only run if the path is not null
+    if (!db || !path) {
+      setLoading(false);
+      setData(null);
       return;
     }
+    
+    setLoading(true);
     const docRef = doc(db, path);
     const unsubscribe = onSnapshot(
       docRef,
