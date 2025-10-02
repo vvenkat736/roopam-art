@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AiCommissionForm } from '@/components/ai-commission-form';
 import { Mail, PenSquare } from 'lucide-react';
+import { Doodle } from '../doodle';
 
 // A placeholder for a general contact form
 const GeneralContactForm = () => (
@@ -15,7 +16,8 @@ const GeneralContactForm = () => (
 
 const ContactSection = () => {
   return (
-    <section id="contact" className="w-full bg-background">
+    <section id="contact" className="w-full bg-background relative overflow-hidden">
+      <Doodle doodle="leaf" className="top-0 right-0 w-48 h-48 opacity-30 -rotate-90" />
       <div className="container mx-auto px-4 md:px-6">
         <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
           <div className="space-y-2">
