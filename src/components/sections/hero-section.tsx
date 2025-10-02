@@ -106,7 +106,7 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
           </div>
           <div className="relative hidden md:flex items-center justify-center">
             <Image
-              src="https://images.unsplash.com/photo-1629908890207-aeb00412c013?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx0d2VldHklMjBiaXJkfGVufDB8fHx8MTc1OTQxMTMwMHww&ixlib=rb-4.1.0&q=80&w=1080"
+              src="https://storage.googleapis.com/aai-web-samples/tweety.png"
               alt="Tweety Bird"
               width={350}
               height={460}
