@@ -128,13 +128,13 @@ const HeroSection = () => {
                 }
                 {!isEditingTitle && <EditButton onClick={() => setIsEditingTitle(true)} />}
               </h2>
-              <p className="max-w-[600px] text-foreground/80 md:text-xl">
+              <div className="max-w-[600px] text-foreground/80 md:text-xl min-h-[72px]">
                  {loading ? (
-                  <>
+                  <div className="space-y-2">
                     <Skeleton className="h-6 w-full" />
-                    <Skeleton className="h-6 w-full mt-2" />
-                    <Skeleton className="h-6 w-2/3 mt-2" />
-                  </>
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-6 w-2/3" />
+                  </div>
                 ) : 
                   <EditableField
                     value={profile.bio}
@@ -146,7 +146,7 @@ const HeroSection = () => {
                   />
                 }
                 {!isEditingBio && <EditButton onClick={() => setIsEditingBio(true)} />}
-              </p>
+              </div>
             </div>
             <div className="flex flex-col gap-4 min-[400px]:flex-row items-center">
               <Link href="#gallery">
