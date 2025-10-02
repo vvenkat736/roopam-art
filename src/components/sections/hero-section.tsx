@@ -1,13 +1,101 @@
-"use client";
 
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Mail, Twitter, Instagram, Linkedin, Download } from 'lucide-react';
-import { profile } from '@/lib/data';
+import { Download, Mail, Twitter, Instagram, Linkedin, Edit, Save, X } from 'lucide-react';
 import { Doodle } from '../doodle';
+import { useUser } from '@/firebase/auth/use-user';
+import { doc, setDoc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase/provider';
+import { useDoc } from '@/firebase/firestore/use-doc';
+import { Skeleton } from '../ui/skeleton';
+import { Input } from '../ui/input';
+import { Textarea } from '../ui/textarea';
+import type { ProfileData } from '@/lib/data';
+import { profile as staticProfile } from '@/lib/data';
+
+const EditableField = ({
+  value,
+  onSave,
+  isEditing,
+  setIsEditing,
+  fieldName,
+  as,
+}: {
+  value: string;
+  onSave: (fieldName: string, newValue: string) => void;
+  isEditing: boolean;
+  setIsEditing: (isEditing: boolean) => void;
+  fieldName: string;
+  as?: 'textarea' | 'input';
+}) => {
+  const [currentValue, setCurrentValue] = useState(value);
+  const As = as || 'input';
+
+  const handleSave = () => {
+    onSave(fieldName, currentValue);
+    setIsEditing(false);
+  };
+
+  if (isEditing) {
+    return (
+      <div className="flex items-center gap-2">
+        <As
+          value={currentValue}
+          onChange={(e) => setCurrentValue(e.target.value)}
+          className="bg-transparent border-primary/50"
+        />
+        <Button size="icon" variant="ghost" onClick={handleSave}>
+          <Save className="w-4 h-4" />
+        </Button>
+        <Button size="icon" variant="ghost" onClick={() => setIsEditing(false)}>
+          <X className="w-4 h-4" />
+        </Button>
+      </div>
+    );
+  }
+
+  return <>{value}</>;
+};
 
 const HeroSection = () => {
+  const { user } = useUser();
+  const db = useFirestore();
+  const { data: profileData, loading, error } = useDoc<ProfileData>('site/profile');
+
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  const [isEditingBio, setIsEditingBio] = useState(false);
+
+  const profile = profileData || staticProfile;
+  
+  const handleSave = async (fieldName: string, newValue: string) => {
+    if (!db || !user || !user.email) return;
+    
+    const profileRef = doc(db, 'site', 'profile');
+    try {
+      await setDoc(profileRef, { [fieldName]: newValue }, { merge: true });
+    } catch (e) {
+      console.error('Failed to save profile field:', e);
+    }
+  };
+
+  const EditButton = ({ onClick }: { onClick: () => void }) => {
+    if (!user) return null;
+    return (
+      <Button
+        size="icon"
+        variant="ghost"
+        onClick={onClick}
+        className="ml-2 h-6 w-6"
+      >
+        <Edit className="h-4 w-4" />
+      </Button>
+    );
+  };
+
   return (
     <section id="home" className="relative w-full bg-background overflow-hidden">
       <Doodle doodle="swirl" className="top-0 left-0 w-64 h-64 opacity-50" />
@@ -17,13 +105,47 @@ const HeroSection = () => {
           <div className="flex flex-col justify-center space-y-4">
             <div className="space-y-4">
               <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-                {profile.name}
+                {loading ? <Skeleton className="h-16 w-3/4" /> : 
+                  <EditableField
+                    value={profile.name}
+                    onSave={handleSave}
+                    isEditing={isEditingName}
+                    setIsEditing={setIsEditingName}
+                    fieldName="name"
+                  />
+                }
+                {!isEditingName && <EditButton onClick={() => setIsEditingName(true)} />}
               </h1>
               <h2 className="text-2xl font-medium text-muted-foreground sm:text-3xl">
-                {profile.title}
+                {loading ? <Skeleton className="h-10 w-1/2" /> :
+                  <EditableField
+                    value={profile.title}
+                    onSave={handleSave}
+                    isEditing={isEditingTitle}
+                    setIsEditing={setIsEditingTitle}
+                    fieldName="title"
+                  />
+                }
+                {!isEditingTitle && <EditButton onClick={() => setIsEditingTitle(true)} />}
               </h2>
               <p className="max-w-[600px] text-foreground/80 md:text-xl">
-                {profile.bio}
+                 {loading ? (
+                  <>
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-6 w-full mt-2" />
+                    <Skeleton className="h-6 w-2/3 mt-2" />
+                  </>
+                ) : 
+                  <EditableField
+                    value={profile.bio}
+                    onSave={handleSave}
+                    isEditing={isEditingBio}
+                    setIsEditing={setIsEditingBio}
+                    fieldName="bio"
+                    as="textarea"
+                  />
+                }
+                {!isEditingBio && <EditButton onClick={() => setIsEditingBio(true)} />}
               </p>
             </div>
             <div className="flex flex-col gap-4 min-[400px]:flex-row items-center">
@@ -112,3 +234,4 @@ const HeroSection = () => {
 };
 
 export default HeroSection;
+    

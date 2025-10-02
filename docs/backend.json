@@ -28,7 +28,48 @@
           "description": "Whether the user is an administrator."
         }
       },
-      "required": ["uid", "email", "isAdmin"]
+      "required": ["uid", "email"]
+    },
+    "profile": {
+      "title": "Profile",
+      "description": "Public profile information for the portfolio.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The artist's full name."
+        },
+        "title": {
+          "type": "string",
+          "description": "The artist's title or specialization."
+        },
+        "bio": {
+          "type": "string",
+          "description": "A short biography of the artist."
+        },
+        "artistAvailability": {
+          "type": "string",
+          "description": "Information about the artist's availability for commissions."
+        },
+        "artistStyle": {
+          "type": "string",
+          "description": "A description of the artist's style."
+        },
+        "contact": {
+          "type": "object",
+          "properties": {
+            "email": { "type": "string", "format": "email" },
+            "social": {
+              "type": "object",
+              "properties": {
+                "twitter": { "type": "string", "format": "uri" },
+                "instagram": { "type": "string", "format": "uri" },
+                "linkedin": { "type": "string", "format": "uri" }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "auth": {
@@ -40,6 +81,12 @@
         "$ref": "#/entities/user"
       },
       "description": "Stores user profile information."
+    },
+    "/site/profile": {
+      "schema": {
+        "$ref": "#/entities/profile"
+      },
+      "description": "Stores the site's main profile information."
     }
   }
 }

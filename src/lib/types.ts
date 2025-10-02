@@ -27,3 +27,19 @@ export interface Education {
   period: string;
   description: string;
 }
+
+export type ProfileData = {
+    name: string;
+    title: string;
+    bio: string;
+    artistAvailability: string;
+    artistStyle: string;
+    contact: {
+        email: string;
+        social: {
+            twitter: string;
+            instagram: string;
+            linkedin: string;
+        };
+    };
+};
