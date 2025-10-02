@@ -7,7 +7,7 @@ import {
   type AssessCommissionRequestInput,
   type AssessCommissionRequestOutput,
 } from "@/ai/flows/artwork-commission-status";
-import { db } from "@/firebase";
+import { db } from "@/firebase/config"; // Correctly import db from the config file
 import { collection, addDoc, updateDoc, doc, deleteDoc, setDoc, getDoc } from "firebase/firestore";
 import type { Skill, Education, ProfileData, Artwork } from "@/lib/types";
 import { revalidatePath } from "next/cache";

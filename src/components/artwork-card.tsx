@@ -30,6 +30,7 @@ import { useState } from 'react';
 import { deleteArtwork } from '@/app/actions';
 import { getStorage, ref, deleteObject } from 'firebase/storage';
 import { buttonVariants } from './ui/button';
+import { app } from '@/firebase/config';
 
 interface ArtworkCardProps {
   artwork: Artwork;
@@ -66,7 +67,7 @@ const ArtworkCard = ({ artwork, isEditing }: ArtworkCardProps) => {
       // Delete from Storage first
       if (artwork.imageUrl) {
         try {
-            const storage = getStorage();
+            const storage = getStorage(app);
             // Create a reference from the full URL
             const imageRef = ref(storage, artwork.imageUrl);
             await deleteObject(imageRef);

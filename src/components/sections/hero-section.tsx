@@ -16,6 +16,7 @@ import { useEditMode } from '../edit-mode-provider';
 import { useToast } from '@/hooks/use-toast';
 import { EditableLink } from './editable-link';
 import { updateProfile } from '@/app/actions';
+import { app } from '@/firebase/config';
 
 const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
   const { data: profile, loading } = useDoc<ProfileData>('site/profile');
@@ -28,7 +29,7 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const storage = getStorage();
+    const storage = getStorage(app);
     const resumeRef = ref(storage, 'resume/resume.pdf');
     getDownloadURL(resumeRef)
       .then((url) => setResumeUrl(url))
@@ -62,7 +63,7 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
 
     setIsUploading(true);
     try {
-      const storage = getStorage();
+      const storage = getStorage(app);
       const resumeRef = ref(storage, 'resume/resume.pdf');
       await uploadBytes(resumeRef, file);
       const newUrl = await getDownloadURL(resumeRef);

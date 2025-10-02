@@ -1,8 +1,8 @@
 
 'use client';
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+
+// This is a barrel file for client-side Firebase hooks and providers.
+// Server-side code should import directly from firebase/config.ts
 
 import { useCollection } from './firestore/use-collection';
 import { useDoc } from './firestore/use-doc';
@@ -14,28 +14,7 @@ import {
   useMemoFirebase,
 } from './provider';
 import { FirebaseClientProvider } from './client-provider';
-import { app, db, auth as firebaseAuth } from './config';
 import { useUser } from './auth/use-user';
-
-
-// This is a barrel file. It's a single file that exports all the other
-// files in this directory. This is useful for keeping imports clean.
-// Instead of having to import from multiple files, you can just import
-// from this one file.
-
-// We export the initialized instances directly for use in server actions
-// and other server-side code.
-export { app, db, firebaseAuth };
-
-
-export function initializeFirebase(firebaseConfig: any) {
-  const app =
-    getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-  return { app, auth, db };
-}
 
 export {
   FirebaseProvider,

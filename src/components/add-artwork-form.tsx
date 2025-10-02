@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/select";
 import { type ArtworkStatus, type ArtworkCategory } from "@/lib/types";
 import { addArtwork } from "@/app/actions";
+import { app } from "@/firebase/config";
 
 const formSchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters."),
@@ -72,7 +73,7 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
     setIsSubmitting(true);
     try {
       // 1. Upload image to Firebase Storage
-      const storage = getStorage();
+      const storage = getStorage(app);
       const imageRef = ref(storage, `artworks/${Date.now()}_${values.image.name}`);
       const snapshot = await uploadBytes(imageRef, values.image);
       const imageUrl = await getDownloadURL(snapshot.ref);
