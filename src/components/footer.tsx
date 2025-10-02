@@ -1,10 +1,13 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { Mail, Twitter, Instagram, Linkedin } from 'lucide-react';
-import { profile } from '@/lib/data';
 import { Icons } from './icons';
+import { useProfile } from './profile-provider';
 
 const Footer = () => {
+  const { profile } = useProfile();
   const currentYear = new Date().getFullYear();
 
   return (

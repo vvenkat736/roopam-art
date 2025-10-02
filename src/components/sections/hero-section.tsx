@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -7,9 +6,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Download, Mail, Twitter, Instagram, Linkedin, Upload, Loader2 } from 'lucide-react';
 import { Doodle } from '../doodle';
-import { profile as initialProfile } from '@/lib/data';
-import { useDoc } from '@/firebase';
-import type { ProfileData } from '@/lib/types';
+import { type ProfileData } from '@/lib/types';
 import { EditableField } from './editable-field';
 import { getStorage, ref, getDownloadURL, uploadBytes } from 'firebase/storage';
 import { useEditMode } from '../edit-mode-provider';
@@ -19,10 +16,12 @@ import { setDoc, doc } from 'firebase/firestore';
 import { app, db } from '@/firebase/config';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { useProfile } from '../profile-provider';
+import { Skeleton } from '../ui/skeleton';
 
 
 const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
-  const { data: profile, loading } = useDoc<ProfileData>('site/profile');
+  const { profile, loading } = useProfile();
   const editModeContext = useEditMode();
   const isEditing = isAdmin && editModeContext?.isEditing;
   const { toast } = useToast();
@@ -106,7 +105,7 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
     }
   };
   
-  const currentProfile = profile || initialProfile;
+  const currentProfile = profile;
 
   return (
     <section id="home" className="relative w-full bg-background overflow-hidden">
@@ -117,26 +116,32 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
           <div className="flex flex-col justify-center space-y-4">
             <div className="space-y-4">
               <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-                 <EditableField
+                 {loading ? <Skeleton className="h-16 w-3/4" /> : <EditableField
                   initialValue={currentProfile.name}
                   onSave={(value) => handleSave('name', value)}
                   isAdmin={isAdmin}
-                />
+                />}
               </h1>
               <h2 className="text-2xl font-medium text-muted-foreground sm:text-3xl">
-                 <EditableField
+                 {loading ? <Skeleton className="h-10 w-1/2" /> : <EditableField
                   initialValue={currentProfile.title}
                   onSave={(value) => handleSave('title', value)}
                   isAdmin={isAdmin}
-                />
+                />}
               </h2>
               <div className="max-w-[600px] text-foreground/80 md:text-xl min-h-[72px]">
-                 <EditableField
+                 {loading ? (
+                    <div className="space-y-2">
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-4 w-5/6" />
+                    </div>
+                 ) : <EditableField
                   initialValue={currentProfile.bio}
                   onSave={(value) => handleSave('bio', value)}
                   isAdmin={isAdmin}
                   multiline
-                />
+                />}
               </div>
             </div>
             <div className="flex flex-col gap-4 min-[400px]:flex-row items-center">
@@ -175,39 +180,41 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
                )}
             </div>
              <div className="flex items-center justify-start gap-2 pt-4">
-                  <EditableLink
-                    href={currentProfile.contact.social.twitter}
-                    onSave={(value) => handleSaveContact('contact.social.twitter', value)}
-                    isAdmin={isAdmin}
-                    aria-label="Twitter"
-                  >
-                    <Twitter className="h-6 w-6" />
-                  </EditableLink>
-                  <EditableLink
-                    href={currentProfile.contact.social.instagram}
-                    onSave={(value) => handleSaveContact('contact.social.instagram', value)}
-                    isAdmin={isAdmin}
-                    aria-label="Instagram"
-                  >
-                    <Instagram className="h-6 w-6" />
-                  </EditableLink>
-                  <EditableLink
-                    href={currentProfile.contact.social.linkedin}
-                    onSave={(value) => handleSaveContact('contact.social.linkedin', value)}
-                    isAdmin={isAdmin}
-                    aria-label="LinkedIn"
-                  >
-                    <Linkedin className="h-6 w-6" />
-                  </EditableLink>
-                  <EditableLink
-                    href={`mailto:${currentProfile.contact.email}`}
-                    onSave={(value) => handleSaveContact('contact.email', value)}
-                    isAdmin={isAdmin}
-                    aria-label="Email"
-                    isMail
-                  >
-                    <Mail className="h-6 w-6" />
-                  </EditableLink>
+                  {loading ? <Skeleton className="h-10 w-48" /> : <>
+                    <EditableLink
+                      href={currentProfile.contact.social.twitter}
+                      onSave={(value) => handleSaveContact('contact.social.twitter', value)}
+                      isAdmin={isAdmin}
+                      aria-label="Twitter"
+                    >
+                      <Twitter className="h-6 w-6" />
+                    </EditableLink>
+                    <EditableLink
+                      href={currentProfile.contact.social.instagram}
+                      onSave={(value) => handleSaveContact('contact.social.instagram', value)}
+                      isAdmin={isAdmin}
+                      aria-label="Instagram"
+                    >
+                      <Instagram className="h-6 w-6" />
+                    </EditableLink>
+                    <EditableLink
+                      href={currentProfile.contact.social.linkedin}
+                      onSave={(value) => handleSaveContact('contact.social.linkedin', value)}
+                      isAdmin={isAdmin}
+                      aria-label="LinkedIn"
+                    >
+                      <Linkedin className="h-6 w-6" />
+                    </EditableLink>
+                    <EditableLink
+                      href={`mailto:${currentProfile.contact.email}`}
+                      onSave={(value) => handleSaveContact('contact.email', value)}
+                      isAdmin={isAdmin}
+                      aria-label="Email"
+                      isMail
+                    >
+                      <Mail className="h-6 w-6" />
+                    </EditableLink>
+                  </>}
               </div>
           </div>
           <div className="relative hidden md:flex items-center justify-center">

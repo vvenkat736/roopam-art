@@ -15,6 +15,7 @@ import { User, LogIn } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Doodle } from '@/components/doodle';
 import { EditModeProvider } from '@/components/edit-mode-provider';
+import { ProfileProvider } from '@/components/profile-provider';
 
 function WelcomeScreen({ onGuest, onAdmin }) {
   return (
@@ -54,11 +55,13 @@ function MainContent({ isAdmin }: { isAdmin: boolean }) {
     </div>
   );
 
+  const mainContent = <ProfileProvider>{content}</ProfileProvider>
+
   if (isAdmin) {
-    return <EditModeProvider>{content}</EditModeProvider>;
+    return <EditModeProvider>{mainContent}</EditModeProvider>;
   }
 
-  return content;
+  return mainContent;
 }
 
 export default function PageContent() {

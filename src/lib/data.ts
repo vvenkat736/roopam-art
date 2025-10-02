@@ -1,7 +1,7 @@
 
-import { type SkillCategory, type Education } from './types';
+import { type SkillCategory, type Education, type ProfileData } from './types';
 
-export const profile = {
+export const profile: ProfileData = {
   name: 'Rangapriya Aravamudhan',
   title: 'Scientific Illustrator & Art Designer',
   bio: "A scientific illustrator and art designer with a strong background in natural science and biotechnology, passionate about teaching and explaining science through visual arts. Skilled at translating complex scientific concepts into visuals that are accessible to those with little science background.",
@@ -58,19 +58,3 @@ export const education: Education[] = [
         description: ''
     }
 ];
-
-export type ProfileData = {
-    name: string;
-    title: string;
-    bio: string;
-    artistAvailability: string;
-    artistStyle: string;
-    contact: {
-        email: string;
-        social: {
-            twitter: string;
-            instagram: string;
-            linkedin: string;
-        };
-    };
-};
