@@ -28,7 +28,7 @@
           "description": "Whether the user is an administrator."
         }
       },
-      "required": ["uid", "email"]
+      "required": ["uid", "email", "isAdmin"]
     }
   },
   "auth": {

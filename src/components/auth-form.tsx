@@ -35,6 +35,9 @@ const formSchema = z.object({
   }),
 });
 
+// To create the admin user one time, change this to true
+const allowSignup = false;
+
 export function AuthForm() {
   const [isLogin, setIsLogin] = useState(true);
   const [isPending, setIsPending] = useState(false);
@@ -56,16 +59,26 @@ export function AuthForm() {
         await login(values);
         toast({
           title: "Login Successful",
-          description: "Welcome back!",
+          description: "Welcome back, Admin!",
         });
         router.push("/");
       } else {
+        if (!allowSignup) {
+            toast({
+                variant: "destructive",
+                title: "Signup Disabled",
+                description: "New user registration is not allowed.",
+            });
+            setIsPending(false);
+            return;
+        }
         await signup(values);
         toast({
           title: "Signup Successful",
           description: "Your account has been created.",
         });
-        router.push("/");
+        // After signup, force login view
+        setIsLogin(true); 
       }
     } catch (error: any) {
       toast({
@@ -81,11 +94,11 @@ export function AuthForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{isLogin ? "Admin Login" : "Create an Account"}</CardTitle>
+        <CardTitle>{isLogin ? "Admin Login" : "Create Admin Account"}</CardTitle>
         <CardDescription>
           {isLogin
             ? "Enter your credentials to access the admin dashboard."
-            : "Enter your email and password to sign up."}
+            : "This is a one-time setup to create the admin user."}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -127,16 +140,18 @@ export function AuthForm() {
             </Button>
           </form>
         </Form>
-        <div className="mt-4 text-center text-sm">
-          {isLogin ? "Don't have an account? " : "Already have an account? "}
-          <Button
-            variant="link"
-            className="p-0"
-            onClick={() => setIsLogin(!isLogin)}
-          >
-            {isLogin ? "Sign up" : "Log in"}
-          </Button>
-        </div>
+        {allowSignup && (
+            <div className="mt-4 text-center text-sm">
+            {isLogin ? "Need to create the admin user? " : "Already created the admin? "}
+            <Button
+                variant="link"
+                className="p-0"
+                onClick={() => setIsLogin(!isLogin)}
+            >
+                {isLogin ? "Sign up" : "Log in"}
+            </Button>
+            </div>
+        )}
       </CardContent>
     </Card>
   );

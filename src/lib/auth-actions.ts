@@ -15,6 +15,8 @@ const AuthSchema = z.object({
 
 type AuthInput = z.infer<typeof AuthSchema>;
 
+const ADMIN_EMAIL = "rangapriya@gambroosden.com";
+
 export async function signup(credentials: AuthInput) {
   const { email, password } = AuthSchema.parse(credentials);
 
@@ -25,6 +27,8 @@ export async function signup(credentials: AuthInput) {
       password
     );
     const user = userCredential.user;
+    
+    const isAdmin = user.email === ADMIN_EMAIL;
 
     // Create a user document in Firestore
     await setDoc(doc(db, "users", user.uid), {
@@ -32,10 +36,10 @@ export async function signup(credentials: AuthInput) {
       email: user.email,
       displayName: user.email, // Default display name
       photoURL: "", // Default photo URL
-      isAdmin: false, // Default role
+      isAdmin: isAdmin, 
     });
 
-    return { uid: user.uid, email: user.email };
+    return { uid: user.uid, email: user.email, isAdmin: isAdmin };
   } catch (error: any) {
     console.error("Signup error:", error.code, error.message);
     throw new Error(error.message || "Failed to sign up.");
@@ -53,7 +57,7 @@ export async function login(credentials: AuthInput) {
     );
     const user = userCredential.user;
     return { uid: user.uid, email: user.email };
-  } catch (error: any) {
+  } catch (error: any)
     console.error("Login error:", error.code, error.message);
     // Provide more user-friendly error messages
     switch (error.code) {
