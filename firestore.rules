@@ -1,36 +1,33 @@
 /**
- * @file Overview
- * This ruleset prioritizes secure access to a portfolio site's data, allowing public read access while restricting write access to authenticated users.
+ * @fileoverview Firestore Security Rules for the Gambroosden Portfolio application.
  *
- * @dataStructure
- * The Firestore database consists of the following top-level collections:
- * - `/site/profile`: Stores the main site profile information.
- * - `/artworks`: Contains all artwork entries.
- * - `/skills`: Lists the artist's skills.
- * - `/education`: Lists the artist's education.
+ * Core Philosophy:
+ * This ruleset prioritizes public read access for content while restricting write access.
+ * All authenticated users can read all data, but only authorized users can create, update, or delete.
+ * The rules are designed to be flexible on data shapes for prototyping.
  *
- * @keySecurityDecisions
- * - Public Read Access: All collections are publicly readable to allow site visitors to view the portfolio content.
- * - Authenticated-Only Writes: All write operations (create, update, delete) are restricted to authenticated users. There is no owner validation, so any authenticated user can change any entry. This should be changed in the future to be more restrictive.
- * - No User Listing: Listing all users is not permitted.
+ * Data Structure:
+ * The Firestore database contains the following top-level collections:
+ * - /site/profile: Stores the site's profile information.
+ * - /artworks: Stores all artworks in the gallery.
+ * - /skills: Stores all skills.
+ * - /education: Stores education entries.
  *
- * @denormalizationForAuthorization
- * Not applicable in this basic rule set.
- *
- * @structuralSegregation
- * Not applicable in this basic rule set.
+ * Key Security Decisions:
+ * - Read access to all collections is public (`allow get, list: if true`).
+ * - Write access requires authentication (`isSignedIn()`). Further authorization checks may be needed based on the app's requirements.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Grants public read access and requires authentication for all write operations to the site profile.
+     * @description Allows read access to the site profile information and restricts write access to authenticated users.
      * @path /site/profile
-     * @allow (get, list) Anyone can read the profile.
-     * @allow (create, update, delete) Any authenticated user can modify the profile.
-     * @deny (create, update, delete) Unauthenticated users cannot modify the profile.
-     * @principle Allows public reads but requires authentication for all writes.
+     * @allow (get, list) - Any user can read the profile information.
+     * @allow (create, update, delete) - Only authenticated users can modify the profile information.
+     * @deny (create, update, delete) - Unauthenticated users cannot modify the profile information.
+     * @principle Allows public read access and authenticated write access.
      */
     match /site/profile {
       allow get, list: if true;
@@ -38,12 +35,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Grants public read access and requires authentication for all write operations to artworks.
+     * @description Allows read access to all artworks and restricts write access to authenticated users.
      * @path /artworks
-     * @allow (get, list) Anyone can read the artworks.
-     * @allow (create, update, delete) Any authenticated user can create, update, or delete artworks.
-     * @deny (create, update, delete) Unauthenticated users cannot modify artworks.
-     * @principle Allows public reads but requires authentication for all writes.
+     * @allow (get, list) - Any user can read the artwork information.
+     * @allow (create, update, delete) - Only authenticated users can modify the artwork information.
+     * @deny (create, update, delete) - Unauthenticated users cannot modify the artwork information.
+     * @principle Allows public read access and authenticated write access.
      */
     match /artworks/{artworkId} {
       allow get, list: if true;
@@ -51,12 +48,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Grants public read access and requires authentication for all write operations to skills.
+     * @description Allows read access to all skills and restricts write access to authenticated users.
      * @path /skills
-     * @allow (get, list) Anyone can read the skills.
-     * @allow (create, update, delete) Any authenticated user can create, update, or delete skills.
-     * @deny (create, update, delete) Unauthenticated users cannot modify skills.
-     * @principle Allows public reads but requires authentication for all writes.
+     * @allow (get, list) - Any user can read the skill information.
+     * @allow (create, update, delete) - Only authenticated users can modify the skill information.
+     * @deny (create, update, delete) - Unauthenticated users cannot modify the skill information.
+     * @principle Allows public read access and authenticated write access.
      */
     match /skills/{skillId} {
       allow get, list: if true;
@@ -64,19 +61,19 @@ service cloud.firestore {
     }
 
     /**
-     * @description Grants public read access and requires authentication for all write operations to education entries.
+     * @description Allows read access to all education entries and restricts write access to authenticated users.
      * @path /education
-     * @allow (get, list) Anyone can read the education entries.
-     * @allow (create, update, delete) Any authenticated user can create, update, or delete education entries.
-     * @deny (create, update, delete) Unauthenticated users cannot modify education entries.
-     * @principle Allows public reads but requires authentication for all writes.
+     * @allow (get, list) - Any user can read the education information.
+     * @allow (create, update, delete) - Only authenticated users can modify the education information.
+     * @deny (create, update, delete) - Unauthenticated users cannot modify the education information.
+     * @principle Allows public read access and authenticated write access.
      */
     match /education/{educationId} {
       allow get, list: if true;
       allow create, update, delete: if isSignedIn();
     }
 
-    // Helper function to determine if a user is signed in.
+    // Helper function to check if a user is signed in.
     function isSignedIn() {
       return request.auth != null;
     }
