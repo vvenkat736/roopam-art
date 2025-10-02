@@ -6,64 +6,46 @@ export const Icons = {
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 100 100"
       {...props}
-      className="peacock-feather-logo"
+      className="peacock-logo-animated"
     >
-        <style>{`
-            .peacock-feather-logo {
-                transform-origin: bottom right;
-                animation: gentle-sway 5s ease-in-out infinite;
-            }
+      <style>{`
+        .peacock-logo-animated {
+          animation: logo-sway 6s ease-in-out infinite;
+          transform-origin: 50% 90%;
+        }
+        @keyframes logo-sway {
+          0%, 100% { transform: rotate(0deg) scale(1); }
+          50% { transform: rotate(2deg) scale(1.02); }
+        }
+        .peacock-logo-animated .feather {
+          animation: feather-fade 2s ease-out forwards;
+          opacity: 0;
+        }
+        @keyframes feather-fade {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .peacock-logo-animated .feather-1 { animation-delay: 0s; }
+        .peacock-logo-animated .feather-2 { animation-delay: 0.1s; }
+        .peacock-logo-animated .feather-3 { animation-delay: 0.2s; }
+        .peacock-logo-animated .feather-4 { animation-delay: 0.3s; }
+        .peacock-logo-animated .feather-5 { animation-delay: 0.4s; }
+        .peacock-logo-animated .feather-6 { animation-delay: 0.5s; }
+        .peacock-logo-animated .feather-7 { animation-delay: 0.6s; }
+      `}</style>
+      <g fill="none" stroke="hsl(var(--primary))" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        {/* Head and Body */}
+        <path className="feather feather-4" d="M50 80 C 50 70, 60 65, 60 55 C 60 45, 50 25, 50 15 C 50 25, 40 45, 40 55 C 40 65, 50 70, 50 80 Z" fill="hsl(var(--primary))" />
+        
+        {/* Feathers */}
+        <path className="feather feather-1" d="M50 82 C 20 75, 10 40, 30 15" />
+        <path className="feather feather-2" d="M50 82 C 30 75, 25 45, 40 20" />
+        <path className="feather feather-3" d="M50 82 C 40 78, 40 50, 45 25" />
 
-            @keyframes gentle-sway {
-                0%, 100% {
-                    transform: rotate(0deg);
-                }
-                50% {
-                    transform: rotate(3deg);
-                }
-            }
-        `}</style>
-      <defs>
-        <radialGradient id="feather-gradient" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-          <stop offset="0%" stopColor="#4A90E2" />
-          <stop offset="40%" stopColor="#00A7C7" />
-          <stop offset="70%" stopColor="#50E3C2" />
-          <stop offset="90%" stopColor="#F8E71C" />
-          <stop offset="100%" stopColor="#F5A623" />
-        </radialGradient>
-         <linearGradient id="eye-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#002D62" />
-            <stop offset="100%" stopColor="#00537E" />
-        </linearGradient>
-      </defs>
-      
-      <path
-        d="M 95,99 C 40,90 20,60 25,20"
-        stroke="hsl(var(--primary))"
-        strokeWidth="1.5"
-        fill="none"
-        strokeLinecap="round"
-      />
-      
-      <path d="M 25,20 C 35,35 20,45 28,50" stroke="hsl(var(--primary))" strokeWidth="0.5" fill="none"/>
-      <path d="M 25,20 C 40,40 25,55 33,60" stroke="hsl(var(--primary))" strokeWidth="0.5" fill="none"/>
-      <path d="M 25,20 C 45,45 30,65 38,70" stroke="hsl(var(--primary))" strokeWidth="0.5" fill="none"/>
-      <path d="M 25,20 C 50,50 35,75 45,80" stroke="hsl(var(--primary))/80" strokeWidth="0.5" fill="none"/>
-      <path d="M 25,20 C 55,55 40,85 53,88" stroke="hsl(var(--primary))/70" strokeWidth="0.5" fill="none"/>
-
-      <path d="M 25,20 C 15,35 30,45 22,50" stroke="hsl(var(--primary))" strokeWidth="0.5" fill="none"/>
-      <path d="M 25,20 C 10,40 35,55 17,60" stroke="hsl(var(--primary))" strokeWidth="0.5" fill="none"/>
-      <path d="M 25,20 C 5,45 40,65 12,70" stroke="hsl(var(--primary))" strokeWidth="0.5" fill="none"/>
-      <path d="M 25,20 C 0,50 45,75 5,80" stroke="hsl(var(--primary))" strokeWidth="0.5" fill="none"/>
-
-      <path 
-        d="M 25,20 C 10,5 40,5 25,20 Q 25,3 15,10 C 20,-5 30,-5 40,10 Q 25,3 25,20"
-        fill="url(#feather-gradient)"
-      />
-      
-      <circle cx="27" cy="15" r="5" fill="url(#eye-gradient)" />
-      
-      <path d="M 27,14 A 2 2 0 0 1 29 16 A 1.5 1.5 0 0 1 27 17.5 A 1.5 1.5 0 0 1 25 16 A 2 2 0 0 1 27 14" fill="#D0021B"/>
+        <path className="feather feather-5" d="M50 82 C 60 78, 60 50, 55 25" />
+        <path className="feather feather-6" d="M50 82 C 70 75, 75 45, 60 20" />
+        <path className="feather feather-7" d="M50 82 C 80 75, 90 40, 70 15" />
+      </g>
     </svg>
   ),
 };
