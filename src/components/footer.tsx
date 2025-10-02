@@ -1,6 +1,7 @@
+
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Mail, Twitter, Instagram, Linkedin } from 'lucide-react';
 import { Icons } from './icons';
@@ -8,7 +9,12 @@ import { useProfile } from './profile-provider';
 
 const Footer = () => {
   const { profile } = useProfile();
-  const currentYear = new Date().getFullYear();
+  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
+
 
   return (
     <footer className="border-t bg-background">
