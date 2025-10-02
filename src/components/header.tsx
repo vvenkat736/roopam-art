@@ -13,11 +13,10 @@ import {
   SheetTrigger,
   SheetClose,
 } from '@/components/ui/sheet';
-import { useUser, useAuth } from '@/firebase/provider';
+import { useFirebase, useAuth } from '@/firebase/provider';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useFirebase } from '@/firebase/provider';
 
 
 const navLinks = [

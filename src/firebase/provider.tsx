@@ -40,14 +40,22 @@ export function FirebaseProvider({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!auth) return;
+    if (!auth) {
+        setLoading(false);
+        return;
+    };
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setLoading(true);
       setUser(user);
       if (user) {
-        const idTokenResult = await user.getIdTokenResult();
-        setClaims(idTokenResult.claims);
+        try {
+            const idTokenResult = await user.getIdTokenResult();
+            setClaims(idTokenResult.claims);
+        } catch (error) {
+            console.error("Error getting user claims:", error);
+            setClaims(null);
+        }
       } else {
         setClaims(null);
       }
@@ -71,9 +79,9 @@ export function FirebaseProvider({
 
 export function useFirebase() {
   const context = useContext(FirebaseContext);
-if (context === undefined) {
-    throw new Error('useFirebase must be used within a FirebaseProvider');
-  }
+    if (context === undefined) {
+        throw new Error('useFirebase must be used within a FirebaseProvider');
+    }
   return context;
 }
 
@@ -89,6 +97,9 @@ export function useFirestore() {
 
 export function useUser() {
   const context = useFirebase();
+  if (context === undefined) {
+    return null;
+  }
   return context.user;
 }
 
