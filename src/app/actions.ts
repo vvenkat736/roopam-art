@@ -7,10 +7,11 @@ import {
   type AssessCommissionRequestInput,
   type AssessCommissionRequestOutput,
 } from "@/ai/flows/artwork-commission-status";
-import { db } from "@/firebase/config"; // Correctly import db from the config file
-import { collection, addDoc, updateDoc, doc, deleteDoc, setDoc, getDoc } from "firebase/firestore";
+import { db } from "@/firebase/config";
+import { collection, addDoc, updateDoc, doc, deleteDoc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
 import type { Skill, Education, ProfileData, Artwork } from "@/lib/types";
 import { revalidatePath } from "next/cache";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 const CommissionDetailsSchema = z.object({
   commissionDetails: z.string(),
@@ -53,50 +54,147 @@ export async function assessCommission(
 
 // --- Skill Actions ---
 export async function addSkill(skillData: Omit<Skill, 'id'>) {
-    await addDoc(collection(db, 'skills'), skillData);
-    revalidatePath('/');
+    try {
+        await addDoc(collection(db, 'skills'), skillData);
+        revalidatePath('/');
+    } catch (error: any) {
+        if (error.code === 'permission-denied') {
+            throw new FirestorePermissionError({
+                path: 'skills',
+                operation: 'create',
+                requestResourceData: skillData
+            });
+        }
+        throw error;
+    }
 }
 
 export async function updateSkill(skillId: string, skillData: Partial<Skill>) {
-    await updateDoc(doc(db, 'skills', skillId), skillData);
-    revalidatePath('/');
+    try {
+        await updateDoc(doc(db, 'skills', skillId), skillData);
+        revalidatePath('/');
+    } catch (error: any) {
+        if (error.code === 'permission-denied') {
+            throw new FirestorePermissionError({
+                path: `skills/${skillId}`,
+                operation: 'update',
+                requestResourceData: skillData
+            });
+        }
+        throw error;
+    }
 }
 
 export async function deleteSkill(skillId: string) {
-    await deleteDoc(doc(db, 'skills', skillId));
-    revalidatePath('/');
+    try {
+        await deleteDoc(doc(db, 'skills', skillId));
+        revalidatePath('/');
+    } catch (error: any) {
+        if (error.code === 'permission-denied') {
+            throw new FirestorePermissionError({
+                path: `skills/${skillId}`,
+                operation: 'delete'
+            });
+        }
+        throw error;
+    }
 }
 
 
 // --- Education Actions ---
 export async function addEducation(eduData: Omit<Education, 'id'>) {
-    await addDoc(collection(db, 'education'), eduData);
-    revalidatePath('/');
+    try {
+        await addDoc(collection(db, 'education'), eduData);
+        revalidatePath('/');
+    } catch (error: any) {
+         if (error.code === 'permission-denied') {
+            throw new FirestorePermissionError({
+                path: 'education',
+                operation: 'create',
+                requestResourceData: eduData
+            });
+        }
+        throw error;
+    }
 }
 
 export async function updateEducation(eduId: string, eduData: Partial<Education>) {
-    await updateDoc(doc(db, 'education', eduId), eduData);
-    revalidatePath('/');
+    try {
+        await updateDoc(doc(db, 'education', eduId), eduData);
+        revalidatePath('/');
+    } catch (error: any) {
+        if (error.code === 'permission-denied') {
+            throw new FirestorePermissionError({
+                path: `education/${eduId}`,
+                operation: 'update',
+                requestResourceData: eduData
+            });
+        }
+        throw error;
+    }
 }
 
 export async function deleteEducation(eduId: string) {
-    await deleteDoc(doc(db, 'education', eduId));
-    revalidatePath('/');
+    try {
+        await deleteDoc(doc(db, 'education', eduId));
+        revalidatePath('/');
+    } catch (error: any) {
+        if (error.code === 'permission-denied') {
+            throw new FirestorePermissionError({
+                path: `education/${eduId}`,
+                operation: 'delete'
+            });
+        }
+        throw error;
+    }
 }
 
 // --- Profile Actions ---
 export async function updateProfile(profileData: Partial<ProfileData>) {
-    await setDoc(doc(db, 'site/profile'), profileData, { merge: true });
-    revalidatePath('/');
+    try {
+        await setDoc(doc(db, 'site/profile'), profileData, { merge: true });
+        revalidatePath('/');
+    } catch (error: any) {
+        if (error.code === 'permission-denied') {
+            throw new FirestorePermissionError({
+                path: 'site/profile',
+                operation: 'update',
+                requestResourceData: profileData
+            });
+        }
+        throw error;
+    }
 }
 
 // --- Artwork Actions ---
 export async function addArtwork(artworkData: Omit<Artwork, 'id' | 'createdAt'> & {createdAt: any}) {
-    await addDoc(collection(db, 'artworks'), artworkData);
-    revalidatePath('/');
+    try {
+        const dataWithTimestamp = { ...artworkData, createdAt: serverTimestamp() };
+        await addDoc(collection(db, 'artworks'), dataWithTimestamp);
+        revalidatePath('/');
+    } catch (error: any) {
+         if (error.code === 'permission-denied') {
+            throw new FirestorePermissionError({
+                path: 'artworks',
+                operation: 'create',
+                requestResourceData: artworkData
+            });
+        }
+        throw error;
+    }
 }
 
 export async function deleteArtwork(artworkId: string) {
-    await deleteDoc(doc(db, 'artworks', artworkId));
-    revalidatePath('/');
+    try {
+        await deleteDoc(doc(db, 'artworks', artworkId));
+        revalidatePath('/');
+    } catch (error: any) {
+        if (error.code === 'permission-denied') {
+            throw new FirestorePermissionError({
+                path: `artworks/${artworkId}`,
+                operation: 'delete'
+            });
+        }
+        throw error;
+    }
 }
