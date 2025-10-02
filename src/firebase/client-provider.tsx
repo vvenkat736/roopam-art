@@ -1,7 +1,7 @@
 
 'use client';
 
-import { app, db, auth } from './config';
+import { app, getDb, getFirebaseAuth } from './config';
 import { FirebaseProvider } from './provider';
 
 // This provider is intended to be used in a client-side only environment.
@@ -13,7 +13,7 @@ export function FirebaseClientProvider({
   children: React.ReactNode;
 }) {
   return (
-    <FirebaseProvider app={app} auth={auth} db={db}>
+    <FirebaseProvider app={app} auth={getFirebaseAuth()} db={getDb()}>
       {children}
     </FirebaseProvider>
   );
