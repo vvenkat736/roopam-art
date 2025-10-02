@@ -1,14 +1,152 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Download, Mail, Twitter, Instagram, Linkedin } from 'lucide-react';
+import { Download, Mail, Twitter, Instagram, Linkedin, Edit, X, Check, Loader2 } from 'lucide-react';
 import { Doodle } from '../doodle';
-import { profile } from '@/lib/data';
+import { profile as staticProfile } from '@/lib/data';
+import { useAdmin } from '@/firebase/auth/use-admin';
+import { useDoc } from '@/firebase/firestore/use-doc';
+import { useFirestore } from '@/firebase/provider';
+import { doc, setDoc } from 'firebase/firestore';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { FirestorePermissionError } from '@/firebase/errors';
+import { errorEmitter } from '@/firebase/error-emitter';
+
+type EditableField = 'name' | 'title' | 'bio';
 
 const HeroSection = () => {
+  const { isAdmin, loading: adminLoading } = useAdmin();
+  const { data: liveProfile, loading: profileLoading } = useDoc<any>('site/profile');
+  const db = useFirestore();
+  const { toast } = useToast();
+
+  const [profile, setProfile] = useState(staticProfile);
+  const [editing, setEditing] = useState<EditableField | null>(null);
+  const [pending, setPending] = useState<Partial<Record<EditableField, string>>>({});
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (liveProfile) {
+      setProfile(prev => ({ ...prev, ...liveProfile }));
+    }
+  }, [liveProfile]);
+
+  const handleEdit = (field: EditableField) => {
+    setEditing(field);
+    setPending(prev => ({ ...prev, [field]: profile[field] }));
+  };
+
+  const handleCancel = () => {
+    setEditing(null);
+    setPending({});
+  };
+
+  const handleSave = async () => {
+    if (!editing || !db) return;
+    setIsSaving(true);
+    
+    const docRef = doc(db, "site", "profile");
+    const dataToSave = { [editing]: pending[editing] };
+
+    try {
+        await setDoc(docRef, dataToSave, { merge: true });
+        
+        // Optimistically update local state
+        setProfile(prev => ({...prev, ...dataToSave}));
+
+        toast({
+            title: 'Success!',
+            description: `The '${editing}' field has been updated.`,
+        });
+
+        setEditing(null);
+        setPending({});
+    } catch (error) {
+        console.error("Failed to save profile:", error);
+        
+        const permissionError = new FirestorePermissionError({
+            path: docRef.path,
+            operation: 'update',
+            requestResourceData: dataToSave,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        
+        toast({
+            variant: "destructive",
+            title: "Save Failed",
+            description: "Could not update the profile. Check permissions.",
+        });
+    } finally {
+        setIsSaving(false);
+    }
+  };
+
+  const renderEditable = (field: EditableField, as: 'h1' | 'h2' | 'p') => {
+    const Component = as;
+    const isEditingThis = editing === field;
+    
+    const classNameMap = {
+        h1: "text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent",
+        h2: "text-2xl font-medium text-muted-foreground sm:text-3xl",
+        p: "max-w-[600px] text-foreground/80 md:text-xl min-h-[72px]"
+    }
+
+    if (isEditingThis) {
+        return (
+             <div className="flex items-center gap-2">
+                {field === 'bio' ? (
+                     <Textarea
+                        value={pending[field]}
+                        onChange={(e) => setPending(p => ({ ...p, [field]: e.target.value }))}
+                        className="w-full"
+                        autoFocus
+                    />
+                ) : (
+                    <Input
+                        value={pending[field]}
+                        onChange={(e) => setPending(p => ({ ...p, [field]: e.target.value }))}
+                        className="text-lg"
+                        autoFocus
+                    />
+                )}
+                <Button size="icon" onClick={handleSave} disabled={isSaving}>
+                    {isSaving ? <Loader2 className="animate-spin" /> : <Check />}
+                </Button>
+                <Button size="icon" variant="ghost" onClick={handleCancel} disabled={isSaving}>
+                    <X />
+                </Button>
+            </div>
+        )
+    }
+
+    return (
+        <div className="flex items-center gap-2 group">
+            <Component className={classNameMap[as]}>{profile[field]}</Component>
+            {isAdmin && !editing && (
+                 <Button 
+                    size="icon" 
+                    variant="ghost" 
+                    className="opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={() => handleEdit(field)}
+                >
+                    <Edit className="h-5 w-5" />
+                </Button>
+            )}
+        </div>
+    );
+  };
+
+  const isLoading = adminLoading || profileLoading;
+  if (isLoading && typeof window !== 'undefined') {
+    // A simple loading state to prevent flash of old content
+    return <section id="home" className="h-[80vh] w-full bg-background flex items-center justify-center"><Loader2 className="h-12 w-12 animate-spin text-primary" /></section>
+  }
+
 
   return (
     <section id="home" className="relative w-full bg-background overflow-hidden">
@@ -18,15 +156,9 @@ const HeroSection = () => {
         <div className="grid gap-6 lg:grid-cols-1 xl:grid-cols-[1fr_550px] lg:gap-12">
           <div className="flex flex-col justify-center space-y-4">
             <div className="space-y-4">
-              <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-                {profile.name}
-              </h1>
-              <h2 className="text-2xl font-medium text-muted-foreground sm:text-3xl">
-                {profile.title}
-              </h2>
-              <div className="max-w-[600px] text-foreground/80 md:text-xl min-h-[72px]">
-                {profile.bio}
-              </div>
+              {renderEditable('name', 'h1')}
+              {renderEditable('title', 'h2')}
+              {renderEditable('bio', 'p')}
             </div>
             <div className="flex flex-col gap-4 min-[400px]:flex-row items-center">
               <Link href="#gallery">
@@ -41,7 +173,7 @@ const HeroSection = () => {
             </div>
              <div className="flex items-center justify-start gap-2 pt-4">
                  <a
-                    href={profile.contact.social.twitter}
+                    href={staticProfile.contact.social.twitter}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Twitter"
@@ -50,7 +182,7 @@ const HeroSection = () => {
                     <Button variant="ghost" size="icon"><Twitter className="h-6 w-6" /></Button>
                 </a>
                 <a
-                    href={profile.contact.social.instagram}
+                    href={staticProfile.contact.social.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram"
@@ -59,7 +191,7 @@ const HeroSection = () => {
                      <Button variant="ghost" size="icon"><Instagram className="h-6 w-6" /></Button>
                 </a>
                 <a
-                    href={profile.contact.social.linkedin}
+                    href={staticProfile.contact.social.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="LinkedIn"
@@ -68,7 +200,7 @@ const HeroSection = () => {
                      <Button variant="ghost" size="icon"><Linkedin className="h-6 w-6" /></Button>
                 </a>
                 <a
-                    href={`mailto:${profile.contact.email}`}
+                    href={`mailto:${staticProfile.contact.email}`}
                     aria-label="Email"
                     className="text-muted-foreground hover:text-primary transition-colors"
                     >
