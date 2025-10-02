@@ -72,7 +72,7 @@ const Header = () => {
             <AvatarImage src={user.photoURL || undefined} alt={user.displayName || ''} />
             <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
           </Avatar>
-          <span className="text-sm font-medium text-foreground hidden sm:inline">Logged In</span>
+          <span className="text-sm font-medium text-foreground">Logged In</span>
           <Button variant="outline" size="icon" onClick={handleLogout}>
             <LogOut className="h-4 w-4" />
             <span className="sr-only">Logout</span>
