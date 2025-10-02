@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -8,7 +9,7 @@ import { Edit, Check, X } from "lucide-react";
 import { useEditMode } from "../edit-mode-provider";
 
 interface EditableFieldProps {
-  initialValue: string;
+  initialValue: string | null | undefined;
   onSave: (value: string) => void;
   isAdmin: boolean;
   multiline?: boolean;
@@ -21,7 +22,8 @@ export const EditableField: React.FC<EditableFieldProps> = ({
   multiline = false,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [value, setValue] = useState(initialValue);
+  // Ensure the value is never null or undefined internally
+  const [value, setValue] = useState(initialValue || "");
   const editModeContext = useEditMode();
 
   const isGloballyEditing = editModeContext?.isEditing ?? false;
@@ -30,7 +32,7 @@ export const EditableField: React.FC<EditableFieldProps> = ({
     // Sync local editing state with global edit mode
     setIsEditing(isGloballyEditing);
     if (!isGloballyEditing) {
-        setValue(initialValue); // Reset on exiting global edit mode
+        setValue(initialValue || ""); // Reset on exiting global edit mode
     }
   }, [isGloballyEditing, initialValue]);
 
@@ -43,14 +45,14 @@ export const EditableField: React.FC<EditableFieldProps> = ({
   };
 
   const handleCancel = () => {
-    setValue(initialValue);
+    setValue(initialValue || "");
     if (!isGloballyEditing) {
         setIsEditing(false);
     }
   };
   
   if (!isAdmin) {
-    return <span className={multiline ? "whitespace-pre-wrap" : ""}>{initialValue}</span>;
+    return <span className={multiline ? "whitespace-pre-wrap" : ""}>{initialValue || ""}</span>;
   }
 
   if (isEditing) {
@@ -82,7 +84,7 @@ export const EditableField: React.FC<EditableFieldProps> = ({
 
   return (
     <span className="group relative">
-      <span className={multiline ? "whitespace-pre-wrap" : ""}>{initialValue}</span>
+      <span className={multiline ? "whitespace-pre-wrap" : ""}>{initialValue || ""}</span>
       {!isGloballyEditing && (
         <Button
           size="icon"
