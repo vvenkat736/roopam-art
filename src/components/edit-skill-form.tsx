@@ -98,36 +98,32 @@ export function EditSkillForm({
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    try {
-        if (skill) {
-            const docRef = doc(db, 'skills', skill.id);
-            updateDoc(docRef, values)
-                .then(onSaveSuccess)
-                .catch(async (serverError) => {
-                    const permissionError = new FirestorePermissionError({
-                        path: `skills/${skill.id}`,
-                        operation: 'update',
-                        requestResourceData: values,
-                    });
-                    errorEmitter.emit('permission-error', permissionError);
-                });
-        } else {
-            const skillsCollection = collection(db, 'skills');
-            addDoc(skillsCollection, values)
-                .then(onSaveSuccess)
-                .catch(async (serverError) => {
-                    const permissionError = new FirestorePermissionError({
-                        path: 'skills',
-                        operation: 'create',
-                        requestResourceData: values,
-                    });
-                    errorEmitter.emit('permission-error', permissionError);
-                });
-        }
-    } catch (error) {
-        console.error("Error saving skill:", error);
-    } finally {
-        setIsSubmitting(false);
+    if (skill) {
+      const docRef = doc(db, 'skills', skill.id);
+      updateDoc(docRef, values)
+        .then(onSaveSuccess)
+        .catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: docRef.path,
+            operation: 'update',
+            requestResourceData: values,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        })
+        .finally(() => setIsSubmitting(false));
+    } else {
+      const skillsCollection = collection(db, 'skills');
+      addDoc(skillsCollection, values)
+        .then(onSaveSuccess)
+        .catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: skillsCollection.path,
+            operation: 'create',
+            requestResourceData: values,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        })
+        .finally(() => setIsSubmitting(false));
     }
   }
 
@@ -135,28 +131,23 @@ export function EditSkillForm({
     if (!skill) return;
     setIsDeleting(true);
 
-    try {
-        const docRef = doc(db, 'skills', skill.id);
-        deleteDoc(docRef)
-            .then(() => {
-                toast({
-                    title: 'Skill Deleted',
-                    description: `"${skill.name}" has been removed.`,
-                });
-                onOpenChange(false);
-            })
-            .catch(async (serverError) => {
-                const permissionError = new FirestorePermissionError({
-                    path: `skills/${skill.id}`,
-                    operation: 'delete',
-                });
-                errorEmitter.emit('permission-error', permissionError);
-            });
-    } catch (error) {
-        console.error("Error deleting skill:", error);
-    } finally {
-        setIsDeleting(false);
-    }
+    const docRef = doc(db, 'skills', skill.id);
+    deleteDoc(docRef)
+      .then(() => {
+        toast({
+          title: 'Skill Deleted',
+          description: `"${skill.name}" has been removed.`,
+        });
+        onOpenChange(false);
+      })
+      .catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: docRef.path,
+          operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => setIsDeleting(false));
   }
 
   return (
@@ -237,7 +228,7 @@ export function EditSkillForm({
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
+                        <AlertDialogAction onClick={handleDelete} disabled={isDeleting}>Continue</AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>

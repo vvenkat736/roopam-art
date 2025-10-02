@@ -92,63 +92,54 @@ export function EditEducationForm({
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    try {
-      if (education) {
-        const docRef = doc(db, 'education', education.id);
-        updateDoc(docRef, values)
-            .then(onSaveSuccess)
-            .catch(async (serverError) => {
-                const permissionError = new FirestorePermissionError({
-                    path: `education/${education.id}`,
-                    operation: 'update',
-                    requestResourceData: values,
-                });
-                errorEmitter.emit('permission-error', permissionError);
-            });
-      } else {
-        addDoc(collection(db, 'education'), values)
-            .then(onSaveSuccess)
-            .catch(async (serverError) => {
-                const permissionError = new FirestorePermissionError({
-                    path: 'education',
-                    operation: 'create',
-                    requestResourceData: values,
-                });
-                errorEmitter.emit('permission-error', permissionError);
-            });
-      }
-    } catch (error) {
-      console.error("Error saving education:", error);
-    } finally {
-      setIsSubmitting(false);
+    if (education) {
+      const docRef = doc(db, 'education', education.id);
+      updateDoc(docRef, values)
+        .then(onSaveSuccess)
+        .catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: docRef.path,
+            operation: 'update',
+            requestResourceData: values,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        })
+        .finally(() => setIsSubmitting(false));
+    } else {
+      addDoc(collection(db, 'education'), values)
+        .then(onSaveSuccess)
+        .catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+            path: 'education',
+            operation: 'create',
+            requestResourceData: values,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        })
+        .finally(() => setIsSubmitting(false));
     }
   }
 
   async function handleDelete() {
     if (!education) return;
     setIsDeleting(true);
-    try {
-        const docRef = doc(db, 'education', education.id);
-        deleteDoc(docRef)
-            .then(() => {
-                toast({
-                    title: 'Education Entry Deleted',
-                    description: `"${education.institution}" has been removed.`,
-                });
-                onOpenChange(false);
-            })
-            .catch(async (serverError) => {
-                const permissionError = new FirestorePermissionError({
-                    path: `education/${education.id}`,
-                    operation: 'delete',
-                });
-                errorEmitter.emit('permission-error', permissionError);
-            });
-    } catch (error) {
-        console.error("Error deleting education:", error);
-    } finally {
-        setIsDeleting(false);
-    }
+    const docRef = doc(db, 'education', education.id);
+    deleteDoc(docRef)
+      .then(() => {
+        toast({
+          title: 'Education Entry Deleted',
+          description: `"${education.institution}" has been removed.`,
+        });
+        onOpenChange(false);
+      })
+      .catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: docRef.path,
+          operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => setIsDeleting(false));
   }
 
   return (
@@ -221,12 +212,12 @@ export function EditEducationForm({
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
+                        <AlertDialogAction onClick={handleDelete} disabled={isDeleting}>Continue</AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
                  )}
-                <div className="flex gap-2">
+                <div className="flex gap-2 ml-auto">
                     <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                         Cancel
                     </Button>

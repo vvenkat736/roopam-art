@@ -72,6 +72,7 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
+    let artworkData: any;
     try {
       // 1. Upload image to Firebase Storage
       const storage = getStorage(app);
@@ -80,7 +81,7 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
       const imageUrl = await getDownloadURL(snapshot.ref);
 
       // 2. Prepare artwork data
-      const artworkData = {
+      artworkData = {
         title: values.title,
         description: values.description,
         price: values.price,
@@ -104,7 +105,7 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
         })
         .catch(async (serverError) => {
             const permissionError = new FirestorePermissionError({
-                path: 'artworks',
+                path: artworksCollection.path,
                 operation: 'create',
                 requestResourceData: artworkData,
             });

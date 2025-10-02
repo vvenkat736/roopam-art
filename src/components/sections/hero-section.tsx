@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -41,13 +42,13 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
       });
   }, []);
 
-  const handleSave = (field: keyof ProfileData, value: any) => {
+  const handleSave = (field: keyof Omit<ProfileData, 'contact'>, value: any) => {
     const profileRef = doc(db, 'site/profile');
     const data = { [field]: value };
     setDoc(profileRef, data, { merge: true })
       .catch(async (serverError) => {
         const permissionError = new FirestorePermissionError({
-            path: 'site/profile',
+            path: profileRef.path,
             operation: 'update',
             requestResourceData: data,
         });
@@ -56,18 +57,19 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
   };
   
   const handleSaveContact = (field: string, value: string) => {
+    const profileRef = doc(db, 'site/profile');
     const keys = field.split('.');
     let updateData: any = { [keys.pop()!]: value };
     for (let i = keys.length - 1; i >= 0; i--) {
         updateData = { [keys[i]]: updateData };
     }
-    const profileRef = doc(db, 'site/profile');
-    setDoc(profileRef, updateData, { merge: true })
+    
+    setDoc(profileRef, { contact: updateData }, { merge: true })
         .catch(async (serverError) => {
             const permissionError = new FirestorePermissionError({
-                path: 'site/profile',
+                path: profileRef.path,
                 operation: 'update',
-                requestResourceData: updateData,
+                requestResourceData: { contact: updateData },
             });
             errorEmitter.emit('permission-error', permissionError);
         });
@@ -183,7 +185,7 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
                   {loading ? <Skeleton className="h-10 w-48" /> : <>
                     <EditableLink
                       href={currentProfile.contact.social.twitter}
-                      onSave={(value) => handleSaveContact('contact.social.twitter', value)}
+                      onSave={(value) => handleSaveContact('social.twitter', value)}
                       isAdmin={isAdmin}
                       aria-label="Twitter"
                     >
@@ -191,7 +193,7 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
                     </EditableLink>
                     <EditableLink
                       href={currentProfile.contact.social.instagram}
-                      onSave={(value) => handleSaveContact('contact.social.instagram', value)}
+                      onSave={(value) => handleSaveContact('social.instagram', value)}
                       isAdmin={isAdmin}
                       aria-label="Instagram"
                     >
@@ -199,7 +201,7 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
                     </EditableLink>
                     <EditableLink
                       href={currentProfile.contact.social.linkedin}
-                      onSave={(value) => handleSaveContact('contact.social.linkedin', value)}
+                      onSave={(value) => handleSaveContact('social.linkedin', value)}
                       isAdmin={isAdmin}
                       aria-label="LinkedIn"
                     >
@@ -207,7 +209,7 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
                     </EditableLink>
                     <EditableLink
                       href={`mailto:${currentProfile.contact.email}`}
-                      onSave={(value) => handleSaveContact('contact.email', value)}
+                      onSave={(value) => handleSaveContact('email', value)}
                       isAdmin={isAdmin}
                       aria-label="Email"
                       isMail

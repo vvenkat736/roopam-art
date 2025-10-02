@@ -66,48 +66,40 @@ const ArtworkCard = ({ artwork, isEditing }: ArtworkCardProps) => {
   const handleDelete = async () => {
     if (!artwork.id) return;
     setIsDeleting(true);
-    try {
-      // Delete from Storage first
-      if (artwork.imageUrl) {
-        try {
-            const storage = getStorage(app);
-            // Create a reference from the full URL
-            const imageRef = ref(storage, artwork.imageUrl);
-            await deleteObject(imageRef);
-        } catch (storageError: any) {
-            // Log storage error but don't block firestore deletion
-            // It's possible the image was already deleted or the URL is wrong
-            console.warn("Could not delete image from storage:", storageError.message);
-        }
+    
+    // Delete from Storage first
+    if (artwork.imageUrl) {
+      try {
+          const storage = getStorage(app);
+          // Create a reference from the full URL
+          const imageRef = ref(storage, artwork.imageUrl);
+          await deleteObject(imageRef);
+      } catch (storageError: any) {
+          // Log storage error but don't block firestore deletion
+          // It's possible the image was already deleted or the URL is wrong
+          console.warn("Could not delete image from storage:", storageError.message);
       }
-      
-      // Delete from Firestore
-      const docRef = doc(db, 'artworks', artwork.id);
-      deleteDoc(docRef)
-        .then(() => {
-           toast({
-              title: "Artwork Deleted",
-              description: `"${artwork.title}" has been removed from your gallery.`,
-            });
-        })
-        .catch(async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-                path: `artworks/${artwork.id}`,
-                operation: 'delete',
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        });
-
-    } catch (error) {
-      console.error("Error deleting artwork: ", error);
-      toast({
-        variant: "destructive",
-        title: "Deletion Failed",
-        description: error instanceof Error ? error.message : "There was a problem deleting the artwork. Please try again.",
-      });
-    } finally {
-      setIsDeleting(false);
     }
+    
+    // Delete from Firestore
+    const docRef = doc(db, 'artworks', artwork.id);
+    deleteDoc(docRef)
+      .then(() => {
+         toast({
+            title: "Artwork Deleted",
+            description: `"${artwork.title}" has been removed from your gallery.`,
+          });
+      })
+      .catch(async (serverError) => {
+          const permissionError = new FirestorePermissionError({
+              path: docRef.path,
+              operation: 'delete',
+          });
+          errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => {
+        setIsDeleting(false);
+      });
   };
 
   return (
@@ -130,8 +122,8 @@ const ArtworkCard = ({ artwork, isEditing }: ArtworkCardProps) => {
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDelete} className={cn(buttonVariants({variant: "destructive"}))}>
-                  Yes, delete it
+                <AlertDialogAction onClick={handleDelete} className={cn(buttonVariants({variant: "destructive"}))} disabled={isDeleting}>
+                   {isDeleting ? 'Deleting...' : 'Yes, delete it'}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
