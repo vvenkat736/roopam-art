@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Download, Mail, Twitter, Instagram, Linkedin, Edit, X, Check, Loader2 } from 'lucide-react';
 import { Doodle } from '../doodle';
@@ -201,36 +202,15 @@ const HeroSection = () => {
                 </a>
               </div>
           </div>
-          <div className="relative hidden xl:block">
-            <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-full blur-3xl opacity-30"></div>
-            <div className="absolute top-1/2 left-1/2 w-80 h-80 bg-primary/80 rounded-full -translate-x-1/2 -translate-y-1/2 blur-2xl opacity-50 animate-blob"></div>
-            <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-accent/80 rounded-full -translate-x-1/2 -translate-y-1/2 blur-2xl opacity-50 animate-blob animation-delay-2000"></div>
-            <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-secondary/80 rounded-full -translate-x-1/4 -translate-y-1/4 blur-2xl opacity-50 animate-blob animation-delay-4000"></div>
-             <style jsx>{`
-                .animate-blob {
-                  animation: blob 10s infinite;
-                }
-                .animation-delay-2000 {
-                    animation-delay: 2s;
-                }
-                .animation-delay-4000 {
-                    animation-delay: 4s;
-                }
-                @keyframes blob {
-                    0% {
-                        transform: translate(0px, 0px) scale(1);
-                    }
-                    33% {
-                        transform: translate(40px, -60px) scale(1.2);
-                    }
-                    66% {
-                        transform: translate(-30px, 30px) scale(0.8);
-                    }
-                    100% {
-                        transform: translate(0px, 0px) scale(1);
-                    }
-                }
-            `}</style>
+          <div className="relative hidden xl:flex items-center justify-center">
+            <Image
+              src="https://storage.googleapis.com/aai-web-samples/tweety.png"
+              alt="Tweety Bird"
+              width={350}
+              height={460}
+              className="object-contain"
+              data-ai-hint="cartoon bird"
+            />
           </div>
         </div>
       </div>
