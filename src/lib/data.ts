@@ -5,7 +5,7 @@ export const profile: ProfileData = {
   title: 'Scientific Illustrator & Art Designer',
   bio: "A scientific illustrator and art designer with a strong background in natural science and biotechnology, passionate about teaching and explaining science through visual arts. Skilled at translating complex scientific concepts into visuals that are accessible to those with little science background.",
   contact: {
-    email: 'gambroo@gmail.com',
+    email: 'roopamart2025@gmail.com',
     social: {
       twitter: 'https://twitter.com/rangapriya',
       instagram: 'https://instagram.com/rangapriya',

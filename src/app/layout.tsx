@@ -6,7 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: "Gambroos den",
+  title: "Roopam Art",
   description: "The professional portfolio of Rangapriya.",
   icons: [{ rel: 'icon', url: '/favicon.ico' }],
 };

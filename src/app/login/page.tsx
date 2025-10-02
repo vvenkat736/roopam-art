@@ -31,7 +31,7 @@ export default function LoginPage() {
         <div className="mb-8 flex justify-center">
             <Link href="/" className="flex items-center gap-2">
                 <Icons.logo className="h-10 w-10 text-primary" />
-                <span className="font-bold text-2xl text-foreground">Gambroos den</span>
+                <span className="font-bold text-2xl text-foreground">Roopam Art</span>
             </Link>
         </div>
         <AuthForm />

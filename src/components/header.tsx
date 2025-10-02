@@ -60,7 +60,7 @@ const Header = ({ isAdmin }: { isAdmin?: boolean }) => {
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2">
           <Icons.logo className="h-8 w-8 text-primary" />
-          <span className="font-bold text-lg text-foreground">Gambroos den</span>
+          <span className="font-bold text-lg text-foreground">Roopam Art</span>
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
@@ -96,7 +96,7 @@ const Header = ({ isAdmin }: { isAdmin?: boolean }) => {
                   <div className="mb-8 flex justify-between items-center">
                      <Link href="/" className="flex items-center gap-2" onClick={handleLinkClick}>
                         <Icons.logo className="h-8 w-8 text-primary" />
-                        <span className="font-bold text-lg text-foreground">Gambroos den</span>
+                        <span className="font-bold text-lg text-foreground">Roopam Art</span>
                       </Link>
                       <SheetClose asChild>
                          <Button variant="ghost" size="icon">
