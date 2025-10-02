@@ -6,13 +6,18 @@ import { Icons } from '@/components/icons';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Menu, X, User } from 'lucide-react';
+import { Menu, X, User, LogOut } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
   SheetClose,
 } from '@/components/ui/sheet';
+import { useUser } from '@/firebase/auth/use-user';
+import { getAuth, signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
 
 const navLinks = [
   { href: '#gallery', label: 'Gallery' },
@@ -22,6 +27,8 @@ const navLinks = [
 ];
 
 const Header = () => {
+  const { user, loading } = useUser();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -39,6 +46,47 @@ const Header = () => {
     setIsMobileMenuOpen(false);
   };
   
+  const handleLogout = async () => {
+    const auth = getAuth();
+    await signOut(auth);
+    router.push('/');
+  };
+
+  const AuthButton = () => {
+    if (loading) {
+      return (
+        <Button variant="outline" size="sm" disabled>
+          <User className="mr-2 h-4 w-4" />
+          ...
+        </Button>
+      );
+    }
+
+    if (user) {
+      return (
+        <div className="flex items-center gap-2">
+           <Avatar className="h-8 w-8">
+            <AvatarImage src={user.photoURL || undefined} alt={user.displayName || ''} />
+            <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
+          </Avatar>
+          <Button variant="outline" size="icon" onClick={handleLogout}>
+            <LogOut className="h-4 w-4" />
+            <span className="sr-only">Logout</span>
+          </Button>
+        </div>
+      );
+    }
+
+    return (
+      <Link href="/login">
+         <Button variant="outline" size="sm">
+          <User className="mr-2 h-4 w-4" />
+          Login
+        </Button>
+      </Link>
+    );
+  };
+
   if (!mounted) {
     return (
        <header className={cn('sticky top-0 z-50 w-full bg-transparent')}>
@@ -92,10 +140,7 @@ const Header = () => {
         <div className="flex items-center gap-2">
           <ThemeSwitcher />
           <div className="hidden md:flex">
-            <Button variant="outline" size="sm">
-              <User className="mr-2 h-4 w-4" />
-              Login
-            </Button>
+            <AuthButton />
           </div>
           <div className="md:hidden">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
@@ -133,10 +178,7 @@ const Header = () => {
                     ))}
                   </nav>
                   <div className="mt-6">
-                     <Button variant="outline" className="w-full">
-                        <User className="mr-2 h-4 w-4" />
-                        Login
-                      </Button>
+                     <AuthButton />
                   </div>
                 </div>
               </SheetContent>
