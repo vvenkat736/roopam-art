@@ -33,14 +33,20 @@ const SkillsSection = () => {
 
     if (!skills) return initialCategories;
 
-    return skills.reduce((acc, skill) => {
+    const populatedCategories = skills.reduce((acc, skill) => {
       if (!acc[skill.category]) {
         acc[skill.category] = [];
       }
       acc[skill.category].push(skill);
-      acc[skill.category].sort((a,b) => a.order - b.order);
       return acc;
     }, initialCategories);
+
+    // Sort skills within each category by the 'order' property
+    for (const category in populatedCategories) {
+        populatedCategories[category].sort((a,b) => a.order - b.order);
+    }
+    
+    return populatedCategories;
   }, [skills]);
 
   const categories = Object.keys(skillCategories);
