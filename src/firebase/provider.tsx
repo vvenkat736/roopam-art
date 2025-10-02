@@ -4,12 +4,9 @@ import {
   createContext,
   useContext,
   useMemo,
-  useState,
-  useEffect,
 } from 'react';
 import type { FirebaseApp } from 'firebase/app';
-import type { Auth, User } from 'firebase/auth';
-import { onAuthStateChanged } from 'firebase/auth';
+import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 import { FirebaseErrorListener } from '@/components/firebase-error-listener';
 
@@ -17,8 +14,6 @@ interface FirebaseContextValue {
   app: FirebaseApp | null;
   auth: Auth | null;
   db: Firestore | null;
-  user: User | null;
-  loading: boolean;
 }
 
 const FirebaseContext = createContext<FirebaseContextValue | undefined>(
@@ -36,24 +31,10 @@ export function FirebaseProvider({
   auth: Auth;
   db: Firestore;
 }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!auth) {
-      setLoading(false);
-      return;
-    }
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, [auth]);
 
   const value = useMemo(
-    () => ({ app, auth, db, user, loading }),
-    [app, auth, db, user, loading]
+    () => ({ app, auth, db }),
+    [app, auth, db]
   );
 
   return (
@@ -69,7 +50,7 @@ export function useFirebase() {
     if (context === undefined) {
         throw new Error('useFirebase must be used within a FirebaseProvider');
     }
-  return context;
+  return context as Omit<FirebaseContextValue, 'user' | 'loading'> & { user: null, loading: false };
 }
 
 export function useAuth() {

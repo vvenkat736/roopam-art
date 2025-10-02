@@ -1,6 +1,4 @@
 
-'use client';
-
 import React from 'react';
 import PageContent from './page-content';
 
