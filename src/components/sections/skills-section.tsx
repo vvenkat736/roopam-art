@@ -81,14 +81,6 @@ const SkillsSection = () => {
               <TabsContent key={category} value={category}>
                 <Card>
                   <CardContent className="p-6 space-y-6">
-                     {isEditing && (
-                        <div className="flex justify-end">
-                            <Button variant="outline" size="sm" onClick={() => handleAddNew(category)}>
-                                <PlusCircle className="mr-2 h-4 w-4"/>
-                                Add Skill
-                            </Button>
-                        </div>
-                     )}
                     {skillCategories[category]?.map((skill) => (
                       <div key={skill.id} className="space-y-2 group">
                         <div className="flex justify-between items-center">
@@ -106,6 +98,14 @@ const SkillsSection = () => {
                         <Progress value={skill.level} aria-label={`${skill.name} proficiency`} />
                       </div>
                     ))}
+                     {isEditing && (
+                        <div className="flex justify-center pt-4">
+                            <Button variant="outline" size="sm" onClick={() => handleAddNew(category)}>
+                                <PlusCircle className="mr-2 h-4 w-4"/>
+                                Add New Skill to {category}
+                            </Button>
+                        </div>
+                     )}
                   </CardContent>
                 </Card>
               </TabsContent>
