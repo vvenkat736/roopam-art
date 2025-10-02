@@ -29,7 +29,14 @@ const SkillsSection = () => {
   const skillCategories = useMemo(() => {
     const predefinedCategories = ['Artistic', 'Soft Skills', 'Scientific'];
     const initialCategories: { [key: string]: Skill[] } = {};
-    predefinedCategories.forEach(cat => initialCategories[cat] = []);
+    
+    // Ensure predefined categories exist, even if they have no skills yet.
+    const allCategories = new Set(predefinedCategories);
+    if(skills) {
+      skills.forEach(skill => allCategories.add(skill.category));
+    }
+
+    allCategories.forEach(cat => initialCategories[cat] = []);
 
     if (!skills) return initialCategories;
 
@@ -90,7 +97,7 @@ const SkillsSection = () => {
            </div>
         ) : (
           <Tabs defaultValue={defaultTab} className="w-full max-w-4xl mx-auto">
-            <TabsList className={`grid w-full grid-cols-${categories.length > 0 ? categories.length : 1}`}>
+            <TabsList className={`grid w-full grid-cols-${Math.max(categories.length, 1)}`}>
               {categories.map((category) => (
                 <TabsTrigger key={category} value={category}>
                   {category}
@@ -120,10 +127,12 @@ const SkillsSection = () => {
                         </div>
                       ))
                     ) : (
-                       <p className="text-muted-foreground text-center">No skills in this category yet.</p>
+                       <div className="text-center py-8">
+                         <p className="text-muted-foreground">No skills in this category yet.</p>
+                       </div>
                     )}
                      {isEditing && (
-                        <div className="flex justify-center pt-4">
+                        <div className="flex justify-center pt-4 border-t border-border mt-6">
                             <Button variant="outline" size="sm" onClick={() => handleAddNew(category)}>
                                 <PlusCircle className="mr-2 h-4 w-4"/>
                                 Add Skill to {category}
