@@ -36,7 +36,7 @@ const formSchema = z.object({
 });
 
 // To create the admin user one time, change this to true
-const allowSignup = false;
+const allowSignup = true;
 
 export function AuthForm() {
   const [isLogin, setIsLogin] = useState(true);
@@ -75,7 +75,7 @@ export function AuthForm() {
         await signup(values);
         toast({
           title: "Signup Successful",
-          description: "Your account has been created.",
+          description: "Your account has been created. Please log in.",
         });
         // After signup, force login view
         setIsLogin(true); 
