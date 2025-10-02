@@ -27,7 +27,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Upload } from "lucide-react";
 import { useFirestore } from "@/firebase";
-import { collection, addDoc } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import {
   Select,
@@ -37,6 +37,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { type ArtworkStatus, type ArtworkCategory } from "@/lib/types";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 const formSchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters."),
@@ -80,7 +82,7 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
       const imageUrl = await getDownloadURL(snapshot.ref);
 
       // 2. Add artwork data to Firestore
-      await addDoc(collection(db, "artworks"), {
+      const artworkData = {
         title: values.title,
         description: values.description,
         price: values.price,
@@ -88,16 +90,28 @@ export function AddArtworkForm({ open, onOpenChange }: AddArtworkFormProps) {
         category: values.category,
         imageUrl: imageUrl,
         imageHint: values.imageHint || "",
-        createdAt: new Date(),
-      });
+        createdAt: serverTimestamp(),
+      };
       
-      toast({
-        title: "Artwork Added",
-        description: `"${values.title}" has been added to your gallery.`,
-      });
+      const artworksCollection = collection(db, "artworks");
+      addDoc(artworksCollection, artworkData)
+        .then(() => {
+            toast({
+              title: "Artwork Added",
+              description: `"${values.title}" has been added to your gallery.`,
+            });
+            form.reset();
+            onOpenChange(false);
+        })
+        .catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: artworksCollection.path,
+                operation: 'create',
+                requestResourceData: artworkData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
       
-      form.reset();
-      onOpenChange(false);
     } catch (error) {
       console.error("Error adding new artwork:", error);
       toast({

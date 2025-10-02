@@ -17,6 +17,8 @@ import { getStorage, ref, getDownloadURL, uploadBytes } from 'firebase/storage';
 import { useEditMode } from '../edit-mode-provider';
 import { useToast } from '@/hooks/use-toast';
 import { EditableLink } from './editable-link';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
   const { data: profile, loading } = useDoc<ProfileData>('site/profile');
@@ -40,22 +42,36 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
       });
   }, []);
 
-  const handleSave = async (field: keyof ProfileData, value: any) => {
+  const handleSave = (field: keyof ProfileData, value: any) => {
     if (!db || !profile) return;
     const profileRef = doc(db, 'site/profile');
-    await setDoc(profileRef, { [field]: value }, { merge: true });
+    const data = { [field]: value };
+    setDoc(profileRef, data, { merge: true }).catch(async (serverError) => {
+      const permissionError = new FirestorePermissionError({
+        path: profileRef.path,
+        operation: 'update',
+        requestResourceData: data,
+      });
+      errorEmitter.emit('permission-error', permissionError);
+    });
   };
   
-  const handleSaveContact = async (field: string, value: string) => {
+  const handleSaveContact = (field: string, value: string) => {
     if (!db || !profile) return;
     const profileRef = doc(db, 'site/profile');
     
-    // This allows for nested field updates like 'contact.email' or 'contact.social.twitter'
     const updateData = field.split('.').reduceRight((obj, key, index, arr) => {
         return { [key]: index === arr.length - 1 ? value : obj };
     }, {} as any);
 
-    await setDoc(profileRef, updateData, { merge: true });
+    setDoc(profileRef, updateData, { merge: true }).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: profileRef.path,
+            operation: 'update',
+            requestResourceData: updateData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
   };
 
 
