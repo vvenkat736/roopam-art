@@ -67,15 +67,14 @@ const Header = () => {
 
     if (user) {
       return (
-        <div className="flex items-center gap-2">
-           <Avatar className="h-8 w-8">
+        <div className="flex items-center gap-4">
+           <Avatar className="h-9 w-9">
             <AvatarImage src={user.photoURL || undefined} alt={user.displayName || ''} />
             <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
           </Avatar>
-          <span className="text-sm font-medium text-foreground">Logged In</span>
-          <Button variant="outline" size="icon" onClick={handleLogout}>
-            <LogOut className="h-4 w-4" />
-            <span className="sr-only">Logout</span>
+          <Button variant="outline" size="sm" onClick={handleLogout}>
+            <LogOut className="mr-2 h-4 w-4" />
+            Logout
           </Button>
         </div>
       );
