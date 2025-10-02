@@ -2,77 +2,83 @@
  * @fileoverview Firestore Security Rules for the portfolio application.
  *
  * Core Philosophy:
- * This ruleset provides public read-only access to all data and disables all write operations.
+ * This ruleset prioritizes security and data access control, focusing on preventing unauthorized data modification and protecting potentially sensitive information.
+ * It follows a strict, secure-by-default approach, explicitly defining who can access which data.
  *
  * Data Structure:
- * - /site/profile: A single document containing the artist's profile.
- * - /artworks: A collection of artwork documents.
- * - /skills: A collection of skill documents.
- * - /education: A collection of education documents.
+ * The Firestore database contains the following top-level collections:
+ * - /site/profile: Contains the site's main profile information.  Write access is denied as the information will be managed via the CMS.
+ * - /artworks: A public collection of artwork entries.
+ * - /skills: A public collection of skills.
+ * - /education: A public collection of education entries.
  *
  * Key Security Decisions:
- * - Public read access is granted for all data.
- * - All write operations are disabled to prevent unauthorized modifications.
+ * - The `site/profile` document is read-only for clients.
+ * - Listing of documents is generally allowed, reflecting the public nature of the portfolio.
+ *
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the user is signed in.
-     * @return {bool} True if the user is signed in, false otherwise.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Profile document rules.
+     * @description Secures the main profile information document.  It is readable by anyone but not writable by the client.
      * @path /site/profile
-     * @allow (get) Allow anyone to read the profile.
-     * @deny (create, update, delete) Prevent anyone from creating, updating, or deleting the profile.
-     * @principle Grants public read access to the profile document and disallows all write operations.
+     * @allow (get, list) Anyone can read the profile.
+     * @deny (create, update, delete) No one can modify the profile via the client. The CMS will manage the document.
+     * @principle Enforces read-only access for the profile document.
      */
     match /site/profile {
       allow get: if true;
-      allow list: if false;
-      allow create, update, delete: if false;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
-     * @description Artworks collection rules.
-     * @path /artworks/{artworkId}
-     * @allow (get, list) Allow anyone to read the artworks.
-     * @deny (create, update, delete) Prevent anyone from creating, updating, or deleting artworks.
-     * @principle Grants public read access to the artworks collection and disallows all write operations.
+     * @description Secures the artworks collection. Readable by anyone. Writable by no-one.
+     * @path /artworks
+     * @allow (get, list) Anyone can read artwork entries.
+     * @deny (create, update, delete) No one can modify artwork entries. The CMS will manage the document.
+     * @principle Enforces read-only access for the artwork collection.
      */
     match /artworks/{artworkId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
-     * @description Skills collection rules.
-     * @path /skills/{skillId}
-     * @allow (get, list) Allow anyone to read the skills.
-     * @deny (create, update, delete) Prevent anyone from creating, updating, or deleting skills.
-     * @principle Grants public read access to the skills collection and disallows all write operations.
+     * @description Secures the skills collection. Readable by anyone. Writable by no-one.
+     * @path /skills
+     * @allow (get, list) Anyone can read skills entries.
+     * @deny (create, update, delete) No one can modify skills entries. The CMS will manage the document.
+     * @principle Enforces read-only access for the skills collection.
      */
     match /skills/{skillId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
-     * @description Education collection rules.
-     * @path /education/{educationId}
-     * @allow (get, list) Allow anyone to read the education entries.
-     * @deny (create, update, delete) Prevent anyone from creating, updating, or deleting education entries.
-     * @principle Grants public read access to the education collection and disallows all write operations.
+     * @description Secures the education collection. Readable by anyone. Writable by no-one.
+     * @path /education
+     * @allow (get, list) Anyone can read education entries.
+     * @deny (create, update, delete) No one can modify education entries. The CMS will manage the document.
+     * @principle Enforces read-only access for the education collection.
      */
     match /education/{educationId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
   }
 }
