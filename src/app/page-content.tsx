@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { User, LogIn } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Doodle } from '@/components/doodle';
+import { EditModeProvider } from '@/components/edit-mode-provider';
 
 function WelcomeScreen({ onGuest, onAdmin }) {
   return (
@@ -39,12 +40,12 @@ function WelcomeScreen({ onGuest, onAdmin }) {
 
 
 function MainContent({ isAdmin }: { isAdmin: boolean }) {
-  return (
+  const content = (
     <div className="flex flex-col min-h-[100dvh] bg-background animate-fade-in">
       <Header isAdmin={isAdmin} />
       <main className="flex-1">
         <HeroSection isAdmin={isAdmin} />
-        <ArtworkGallerySection />
+        <ArtworkGallerySection isAdmin={isAdmin} />
         <SkillsSection />
         <EducationSection />
         <ContactSection />
@@ -52,6 +53,12 @@ function MainContent({ isAdmin }: { isAdmin: boolean }) {
       <Footer />
     </div>
   );
+
+  if (isAdmin) {
+    return <EditModeProvider>{content}</EditModeProvider>;
+  }
+
+  return content;
 }
 
 export default function PageContent() {
