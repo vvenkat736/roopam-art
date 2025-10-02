@@ -1,94 +1,78 @@
 /**
- * @fileoverview Firestore Security Rules for the application.
+ * @fileoverview Firestore Security Rules for the portfolio application.
  *
  * Core Philosophy:
- * This ruleset prioritizes ease of prototyping by focusing on authorization and omitting most data validation.
- * All data is publicly readable to enable guest access.
- * Write access is restricted to prevent unauthorized modifications.
+ * This ruleset provides public read-only access to all data and disables all write operations.
  *
  * Data Structure:
- * The Firestore database contains four top-level collections: 'site', 'artworks', 'skills', and 'education'.
- *  - `/site/profile`: Contains the site's profile.
- *  - `/artworks`: Contains artwork entries.
- *  - `/skills`: Contains skill entries.
- *  - `/education`: Contains education entries.
+ * - /site/profile: A single document containing the artist's profile.
+ * - /artworks: A collection of artwork documents.
+ * - /skills: A collection of skill documents.
+ * - /education: A collection of education documents.
  *
  * Key Security Decisions:
- * - All collections are publicly readable to enable guest access without authentication.
- * - Write access to all collections requires the user to be authenticated.
- *
+ * - Public read access is granted for all data.
+ * - All write operations are disabled to prevent unauthorized modifications.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Grants public read access, and requires authentication for write access to site profile.
+     * @description Checks if the user is signed in.
+     * @return {bool} True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Profile document rules.
      * @path /site/profile
-     * @allow (get, list): Any user (guest or authenticated).
-     * @allow (create, update, delete): An authenticated user.
-     * @deny (create, update, delete): A non-authenticated user.
-     * @principle Allows public read access but enforces authentication for write operations.
+     * @allow (get) Allow anyone to read the profile.
+     * @deny (create, update, delete) Prevent anyone from creating, updating, or deleting the profile.
+     * @principle Grants public read access to the profile document and disallows all write operations.
      */
     match /site/profile {
       allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+      allow list: if false;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Grants public read access, and requires authentication for write access to artworks.
-     * @path /artworks
-     * @allow (get, list): Any user (guest or authenticated).
-     * @allow (create, update, delete): An authenticated user.
-     * @deny (create, update, delete): A non-authenticated user.
-     * @principle Allows public read access but enforces authentication for write operations.
+     * @description Artworks collection rules.
+     * @path /artworks/{artworkId}
+     * @allow (get, list) Allow anyone to read the artworks.
+     * @deny (create, update, delete) Prevent anyone from creating, updating, or deleting artworks.
+     * @principle Grants public read access to the artworks collection and disallows all write operations.
      */
     match /artworks/{artworkId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Grants public read access, and requires authentication for write access to skills.
-     * @path /skills
-     * @allow (get, list): Any user (guest or authenticated).
-     * @allow (create, update, delete): An authenticated user.
-     * @deny (create, update, delete): A non-authenticated user.
-     * @principle Allows public read access but enforces authentication for write operations.
+     * @description Skills collection rules.
+     * @path /skills/{skillId}
+     * @allow (get, list) Allow anyone to read the skills.
+     * @deny (create, update, delete) Prevent anyone from creating, updating, or deleting skills.
+     * @principle Grants public read access to the skills collection and disallows all write operations.
      */
     match /skills/{skillId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
-     /**
-      * @description Grants public read access, and requires authentication for write access to education.
-      * @path /education
-      * @allow (get, list): Any user (guest or authenticated).
-      * @allow (create, update, delete): An authenticated user.
-      * @deny (create, update, delete): A non-authenticated user.
-      * @principle Allows public read access but enforces authentication for write operations.
-      */
+    /**
+     * @description Education collection rules.
+     * @path /education/{educationId}
+     * @allow (get, list) Allow anyone to read the education entries.
+     * @deny (create, update, delete) Prevent anyone from creating, updating, or deleting education entries.
+     * @principle Grants public read access to the education collection and disallows all write operations.
+     */
     match /education/{educationId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
-  }
-
-  // Helper function to determine if a user is signed in.
-  function isSignedIn() {
-    return request.auth != null;
   }
 }
