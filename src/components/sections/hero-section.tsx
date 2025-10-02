@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -47,14 +48,14 @@ const HeroSection = ({ isAdmin }: { isAdmin: boolean }) => {
                   isAdmin={isAdmin}
                 />
               </h2>
-              <p className="max-w-[600px] text-foreground/80 md:text-xl min-h-[72px]">
+              <div className="max-w-[600px] text-foreground/80 md:text-xl min-h-[72px]">
                  <EditableField
                   initialValue={currentProfile.bio}
                   onSave={(value) => handleSave('bio', value)}
                   isAdmin={isAdmin}
                   multiline
                 />
-              </p>
+              </div>
             </div>
             <div className="flex flex-col gap-4 min-[400px]:flex-row items-center">
               <Link href="#gallery">
